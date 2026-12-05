@@ -33,7 +33,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
 </head>
 <body>
 <main>
-<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 4</small></h1>
+<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 5</small></h1>
 <p class="sub">ارفع ملف الإكسل (ورقة1 وورقة2 وورقة3 وصفحة المرتجعات) والتطبيق بيحسب عمود «تعويض».</p>
 <div class="card">
   <label class="up"><input type="file" id="f" accept=".xlsx,.xlsm,.xls"><span id="ft">اختر ملف الإكسل</span></label>
@@ -316,10 +316,10 @@ function finalBuild(){
     let t=0;cols.forEach((b,j)=>{const v=q.rp[j];if(v){put(r,b0+j,v);t+=v}});
     ws[E({r:r-1,c:tc})]={t:'n',f:'SUM('+colL(b0)+r+':'+colL(nc-1)+r+')',v:t};
   });
-  // سطر المجاميع (SUBTOTAL: بيتحدّث مع الفلترة)
+  // سطر المجاميع (SUM لكل الأعمدة، متل ملفك)
   put(2,0,'الرمز');put(2,1,'اللون');
-  const sub=c=>{let v=0;rows.forEach((q,i)=>{if(c>=2&&c<2+nw){if(q.tw===wn[c-2])v+=q.x.wb[q.tw]||0}else if(c===sc)v+=q.x.sal||0;else if(c===tc)v+=Object.values(q.rp).reduce((a,b)=>a+b,0);else if(c>=b0)v+=q.rp[c-b0]||0});ws[E({r:1,c})]={t:'n',f:'SUBTOTAL(109,'+colL(c)+'3:'+colL(c)+last+')',v}};
-  for(let c=2;c<nc;c++)if(c<2+nw||c===sc||c===tc||c>=b0)sub(c);
+  const sub=c=>{let v=0;if(c>=2&&c<2+nw)rows.forEach(q=>{if(q.tw===wn[c-2])v+=q.x.wb[q.tw]||0});else if(c===sc)rows.forEach(q=>{v+=q.x.sal||0});else if(c===tc)rows.forEach(q=>{v+=Object.values(q.rp).reduce((a,b)=>a+b,0)});else if(c>=b0)rows.forEach(q=>{v+=q.rp[c-b0]||0});ws[E({r:1,c})]={t:'n',f:'SUM('+colL(c)+'3:'+colL(c)+last+')',v}};
+  for(let c=2;c<nc;c++)sub(c);
   ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(last-1,1),c:nc-1}});
   ws['!cols']=[12,16].concat(wn.map(()=>9),[9,24,14,26,16,12,20,12,12],cols.map(()=>8)).map(w=>({wch:w}));
   return ws;
