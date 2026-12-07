@@ -33,7 +33,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
 </head>
 <body>
 <main>
-<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 6</small></h1>
+<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 7</small></h1>
 <p class="sub">ارفع ملف الإكسل (ورقة1 وورقة2 وورقة3 وصفحة المرتجعات) والتطبيق بيحسب عمود «تعويض».</p>
 <div class="card">
   <label class="up"><input type="file" id="f" accept=".xlsx,.xlsm,.xls"><span id="ft">اختر ملف الإكسل</span></label>
@@ -59,6 +59,8 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
     <label class="f">ألوان الأساسيات ذات الأولوية<input id="bwc" value="اسود, ابيض"></label>
     <label class="f">آخر موسم قديم (سنة البداية، مثلاً 25)<input id="osy" type="number" value="25"></label>
     <label class="f">حد الكمية القليلة (قطع)<input id="olq" type="number" value="25"></label>
+    <label class="f">كمية كبيرة بدون لون: من كم قطعة؟<input id="bq" type="number" value="50"></label>
+    <label class="f">كمية قليلة: دفعة واحدة أو 4 أو 8 (≤ قطع)<input id="lq" type="number" value="12"></label>
   </div>
   <label class="f" style="margin-top:10px">كلمة العروض داخل اسم المادة (مثال 1+1) — فاصلة بين أكثر من كلمة<input id="ofr" value="1+1"></label>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="zr" style="width:auto"> تصفير المستودعات: توزيع كل المتبقي والمكسّر على الفروع الطالبة</label>
@@ -93,12 +95,12 @@ const RGN=['اللاذقية','حلب','دمشق'],RG=[
 {br:'ابو رمانة, صحنايا, افينيو, البلدية, القصاع, المزة, النبك, جديدة, جرمانا, جورج خوري, قدسيا, قاسيون مول, دمر, السرايا, الكورنيش, مرمريتا, مشتى',ch:'دمشق, حلب, اللاذقية'}];
 $('#rg').innerHTML=RG.map((r,i)=>`<label class="f">${RGN[i]}: الفروع<textarea id="rb${i}" rows="3"></textarea></label><label class="f">${RGN[i]}: ترتيب المستودعات<input id="rc${i}"></label>`).join('');
 RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===4&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===4&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
-['lw','bgp','bga','bsc','bwc','osy','olq','ofr'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===4&&saved.zr!=null)$('#zr').checked=!!saved.zr;
+['lw','bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===4&&saved.zr!=null)$('#zr').checked=!!saved.zr;
 function cfg(){
   const th={},dens={};
   document.querySelectorAll('[data-s]').forEach(i=>{if(i.value!=='')th[i.dataset.s]=num(i.value)});
   document.querySelectorAll('[data-c]').forEach(i=>{if(i.value!=='')dens[i.dataset.c]=num(i.value)});
-  const c={rv:4,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked};
+  const c={rv:4,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value)};
   try{localStorage.setItem('cfg1',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -167,11 +169,18 @@ function compute(B,c){
   for(const g of G.values()){if(!WHS.has(g.b)||g.bal<=0)continue;if(bad(g)){al.push({c:g.c,k:g.k,q:g.bal,w:g.b,sp:spec.get(g.c)});continue}tot.set(g.c,(tot.get(g.c)||0)+g.bal)}
   // باركودات قليلة من مواسم قديمة: تُعامل كلون واحد
   const LOW=new Set();tot.forEach((q,cd)=>{const sp=spec.get(cd),y=sp?seasonY(sp.ssn):null;if(y!=null&&y<=c.osy&&q<c.olq)LOW.add(cd)});
+  const BQ=c.bq==null?50:c.bq,LQ=c.lq==null?12:c.lq,red=new Set(),unkQ=new Map();
+  spec.forEach((v,cd)=>{if(v.cols.size===1)LOW.add(cd)});
+  G0.forEach(g=>{if(!WHS.has(g.b)||g.bal<=0)return;const sp0=spec.get(g.c);if(!sp0)return;const t=N(g.k),bs=cb(g.k);
+    if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||!sp0.cols.has(bs))unkQ.set(g.c,(unkQ.get(g.c)||0)+g.bal)});
+  if(BQ>0)unkQ.forEach((q,cd)=>{if(q>=BQ){red.add(cd);LOW.add(cd)}});
   const S=new Map(),cur=new Map();
   for(const g of G.values()){
     if(WHS.has(g.b)){if(g.bal<=0||bad(g))continue;const k=g.b+'|'+g.c+'|'+(LOW.has(g.c)?ALLC:g.k);S.set(k,(S.get(k)||0)+g.bal);continue}
     const sp=spec.get(g.c);if(sp&&sp.size&&g.bal>0){const kk=g.b+'|'+sp.cat;cur.set(kk,(cur.get(kk)||0)+g.bal/sp.size)}
   }
+  const S0=new Map(S),lp=new Map(),isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;return LQ>0&&q>0&&q<=LQ};
+  const plan=Q=>{const o=[];let r=Math.floor(Q);while(r>0){if(r<=8){o.push(r);break}const b=(r-8>=4)?8:r;o.push(b);r-=b}return o};
   const GG=new Map();
   for(const g of G.values()){if(WHS.has(g.b))continue;
     if(LOW.has(g.c)){const key=g.c+'|'+g.b+'|'+ALLC;let a=GG.get(key);if(!a)GG.set(key,a={c:g.c,b:g.b,k:ALLC,bal:0,sales:0,row:g.row});a.bal+=g.bal;a.sales+=g.sales}
@@ -209,8 +218,10 @@ function compute(B,c){
   need.sort((x,y)=>pr(y)-pr(x)||y.sales-x.sales||x.bal-y.bal||y.area-x.area);
   for(const g of need){
     const ch=RGc[g.reg].ch,k=g.c+'|'+g.k;let src='',av=-1;
-    for(const w of ch){const a=Math.floor(Math.max(S.get(w+'|'+k)||0,0)/g.size);if(a>=g.n){src=w;av=a;break}if(a>av){av=a;src=w}}
+    const aOf=w=>{const q=Math.max(S.get(w+'|'+k)||0,0);if(q<=0)return 0;if(isLow(w,g.c,g.k)){const st=lp.get(w+'|'+k);return !st||st.i<st.plan.length?99:0}return Math.floor(q/g.size)};
+    for(const w of ch){const a=aOf(w);if(a>=g.n){src=w;av=a;break}if(a>av){av=a;src=w}}
     if(av<=0){g.st='لا يوجد رصيد بالمستودع';skip.push(g);continue}
+    if(isLow(src,g.c,g.k)){const key=src+'|'+k;let st=lp.get(key);if(!st)lp.set(key,st={plan:plan(S0.get(key)),i:0});const b=st.plan[st.i++];g.give=Math.ceil(b/g.size);g.pieces=b;g.src=src;S.set(key,S.get(key)-b);g.st='دفعة كمية قليلة';out.push(g);continue}
     let give=Math.min(g.n,av);const d=c.dens[g.cat],uk=g.b+'|'+g.cat,u=used.get(uk)||cur.get(uk)||0;
     if(d&&g.area)give=Math.max(0,Math.min(give,Math.floor(g.area*d-u)));
     g.give=give;g.pieces=give*g.size;g.src=src;S.set(src+'|'+k,S.get(src+'|'+k)-g.pieces);used.set(uk,u+give);
@@ -227,9 +238,10 @@ function compute(B,c){
     rs=rs.filter(r=>{if(!RGc[r.rg].ch.includes(w))return false;const e=outBy.get(cd+'|'+r.b+'|'+k);return !e||e.src===w});
     if(!rs.length)return;
     const t1=rs.filter(r=>RGc[r.rg].ch[0]===w);if(t1.length)rs=t1;
-    const tot=rs.reduce((x,r)=>x+r.s,0);let left=rem;
+    if(isLow(w,cd,k)){let bt=plan(rem);if(rs.length<bt.length)bt=[rem];rs.sort((a,b)=>b.s-a.s);rs.forEach((r,i)=>{r.q=bt[i]||0})}
+    else{const tot=rs.reduce((x,r)=>x+r.s,0);let left=rem;
     rs.forEach(r=>{const q=rem*r.s/tot;r.q=Math.floor(q);r.f=q-r.q;left-=r.q});
-    rs.slice().sort((a,b)=>b.f-a.f||b.s-a.s).forEach(r=>{if(left>0){r.q++;left--}});
+    rs.slice().sort((a,b)=>b.f-a.f||b.s-a.s).forEach(r=>{if(left>0){r.q++;left--}})}
     rs.forEach(r=>{
       if(r.q<=0)return;const key=cd+'|'+r.b+'|'+k;let e=outBy.get(key);
       if(!e){const sp=spec.get(cd);e={c:cd,b:r.b,k,bal:r.g?r.g.bal:0,sales:r.g?r.g.sales:r.s,row:r.g?r.g.row:null,size:sp.size,cat:sp.cat,grp:sp.grp,cat0:sp.cat0,n:0,give:0,pieces:0,bas:sp.bas,off:sp.off,ssn:sp.ssn,bw:k!==ALLC&&bws.has(cb(k)),big:false,reg:r.rg,src:w,area:AR.get(r.b)||0,st:'توزيع المتبقي'};outBy.set(key,e);out.push(e)}
@@ -237,7 +249,7 @@ function compute(B,c){
     });
   };
   [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(spec.get(q[1]).off||c.zr)spread(q[0],q[1],q[2])});
-  return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
+  return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
     full:out.filter(g=>g.st==='كامل').length,part:out.filter(g=>g.st==='جزئي').length,none:out.filter(g=>!g.pieces).length,
     left:[...S].reduce((x,e)=>x+Math.max(e[1],0),0)};
 }
@@ -252,7 +264,7 @@ function render(){
     vis=src.filter(g=>(!Q||(g.c+' '+g.b+' '+g.k).includes(Q))&&(!fbv||g.b===fbv));
   $('#kp').innerHTML=[['إجمالي التعويض (قطع)',o.reduce((x,g)=>x+g.pieces,0)],['عدد الساريات',o.reduce((x,g)=>x+g.give,0)],['حالات التعويض',o.filter(g=>g.pieces>0).length],['تحتاج مراجعة',r.rev.length],['مستبعد',r.skip.length],['تنبيهات',r.al.length],['المتبقي بالمستودع (قطع)',r.left+r.out.reduce((x,g)=>x+g.pieces,0)-o.reduce((x,g)=>x+g.pieces,0)]].map(k=>`<div><b>${k[1]}</b>${k[0]}</div>`).join('');
   const cl=g=>g.st==='كامل'?'ok':g.st==='جزئي'||g.ad||g.st==='معدّل يدوياً'?'warn':'bad';
-  $('#t-a').innerHTML=tb(['','الرمز','الفرع','اللون','الموسم','مبيعات','رصيد','ساريات','تعويض (قطع)','الحالة'],vis.slice(0,L).map(g=>`<tr class="${EX.has(idOf(g))?'dl':''}"><td><button class="x" ${EX.has(idOf(g))?'data-un':'data-id'}="${esc(idOf(g))}">${EX.has(idOf(g))?'↩':'✕'}</button></td><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${esc(ssnOf(g))}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.give}/${g.n}</td><td><input type="number" min="0" data-pe="${esc(idOf(g))}" value="${g.pieces}"></td><td class="${cl(g)}">${g.st}</td></tr>`))+more(vis)+(EX.size?`<p style="padding:8px"><button class="x" id="un">استرجاع المحذوف (${EX.size})</button></p>`:'');
+  $('#t-a').innerHTML=tb(['','الرمز','الفرع','اللون','الموسم','مبيعات','رصيد','ساريات','تعويض (قطع)','الحالة'],vis.slice(0,L).map(g=>`<tr class="${EX.has(idOf(g))?'dl':''}" ${R.red&&R.red.has(g.c)?'style="background:#fbd5d5"':''}><td><button class="x" ${EX.has(idOf(g))?'data-un':'data-id'}="${esc(idOf(g))}">${EX.has(idOf(g))?'↩':'✕'}</button></td><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${esc(ssnOf(g))}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.give}/${g.n}</td><td><input type="number" min="0" data-pe="${esc(idOf(g))}" value="${g.pieces}"></td><td class="${cl(g)}">${g.st}</td></tr>`))+more(vis)+(EX.size?`<p style="padding:8px"><button class="x" id="un">استرجاع المحذوف (${EX.size})</button></p>`:'');
   $('#t-b').innerHTML=tb(['الرمز','الفرع','اللون','مبيعات','رصيد','السبب'],r.rev.slice(0,L).map(g=>`<tr><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${g.sales}</td><td>${g.bal}</td><td class="warn">${g.why}</td></tr>`))+more(r.rev);
   $('#t-c').innerHTML=tb(['الرمز','الفرع','اللون','مبيعات','رصيد','السبب'],r.skip.slice(0,L).map(g=>`<tr><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.st}</td></tr>`))+more(r.skip);
   const wl=[...WADJ()].filter(e=>e[1]!==0).sort((a,b)=>a[1]-b[1]);
@@ -325,7 +337,7 @@ function finalBuild(){
       Object.keys(by).sort((a,b)=>wi(a)-wi(b)).forEach(tw=>rows.push({c,x,tw,rp:by[tw]}));
     });
   });
-  const ws={},E=XLSX.utils.encode_cell,sc=2+nw,s0=3+nw,tc=10+nw,b0=11+nw,nc=b0+cols.length;
+  const ws={},E=XLSX.utils.encode_cell,sc=2+nw,s0=3+nw,tc=10+nw,b0=11+nw,nc=b0+cols.length,RED={patternType:'solid',fgColor:{rgb:'FFFF0000'},bgColor:{indexed:64}};
   const put=(r,c,v)=>{if(v==null||v==='')return;ws[E({r:r-1,c})]=typeof v==='number'?{t:'n',v}:{t:'s',v:String(v)}};
   const heads=['الرمز','اللون'].concat(wn,['المبيعات','اسم ورمز المادة','القياسات','الالوان','الصنف','زمرة','نوع القماش','الفئة','مجموع التعويض'],cols.map(b=>String(b).trim()));
   heads.forEach((h,i)=>put(1,i,h));
@@ -338,6 +350,7 @@ function finalBuild(){
     [sp.nmv,sp.szr,sp.colr,sp.cat0,sp.grp,sp.fab,sp.cls].forEach((v,k)=>put(r,s0+k,v));
     let t=0;cols.forEach((b,j)=>{const v=q.rp[j];if(v){put(r,b0+j,v);t+=v}});
     ws[E({r:r-1,c:tc})]={t:'n',f:'SUM('+colL(b0)+r+':'+colL(nc-1)+r+')',v:t};
+    if(R.red&&R.red.has(String(q.c)))for(let cc=0;cc<nc;cc++){const a=E({r:r-1,c:cc});const x=ws[a]||(ws[a]={t:'s',v:''});x.s={fill:RED}}
   });
   // سطر المجاميع (SUM لكل الأعمدة، متل ملفك)
   put(2,0,'الرمز');put(2,1,'اللون');
