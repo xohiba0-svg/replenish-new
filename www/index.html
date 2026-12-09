@@ -33,7 +33,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
 </head>
 <body>
 <main>
-<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 7</small></h1>
+<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 9</small></h1>
 <p class="sub">ارفع ملف الإكسل (ورقة1 وورقة2 وورقة3 وصفحة المرتجعات) والتطبيق بيحسب عمود «تعويض».</p>
 <div class="card">
   <label class="up"><input type="file" id="f" accept=".xlsx,.xlsm,.xls"><span id="ft">اختر ملف الإكسل</span></label>
@@ -53,7 +53,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
   <p class="hint" style="margin:10px 0 0">المناطق: اسم كل فرع مرة وحدة (الاسم المختصر متل رأس عمود الفرع بالنتيجة) + ترتيب المستودعات (الأول هو الأساسي):</p>
   <div id="rg"></div>
   <div class="g2" style="margin-top:10px">
-    <label class="f">مستودع بديل أخير للكل<input id="lw" value="مستودع ح"></label>
+    <label class="f">مستودع بديل أخير للكل<input id="lw" value="حلب"></label>
     <label class="f">الفرع الكبير: ضمن أعلى (%) مبيعات بمنطقته<input id="bgp" type="number" min="1" max="100" value="30"></label>
     <label class="f">الفرع الكبير: المساحة ≥ المتوسط ×<input id="bga" type="number" min="0" step="any" value="1"></label>
     <label class="f">ألوان الأساسيات ذات الأولوية<input id="bwc" value="اسود, ابيض"></label>
@@ -64,12 +64,16 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
   </div>
   <label class="f" style="margin-top:10px">كلمة العروض داخل اسم المادة (مثال 1+1) — فاصلة بين أكثر من كلمة<input id="ofr" value="1+1"></label>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="zr" style="width:auto"> تصفير المستودعات: توزيع كل المتبقي والمكسّر على الفروع الطالبة</label>
+  <p class="hint" style="margin:10px 0 0">الباركودات المتطابقة (المكمّلة): بكل خانة باركودين بفاصلة. لو نقص لون بباركود، بيتعوّض من نفس اللون بالباركود التاني (بشرط نفس عدد القياسات)، وبيظهر بسطر الباركود اللي انسحب منه:</p>
+  <div class="g2"><input id="mg0" placeholder="باركود1, باركود2"><input id="mg1" placeholder="باركود1, باركود2"><input id="mg2" placeholder="باركود1, باركود2"><input id="mg3" placeholder="باركود1, باركود2"></div>
+  <div class="g2" style="margin-top:10px"><label class="f">الحد الأدنى للرصيد (ساريات): الفرع اللي رصيده أقل منه وباع بيتعوّض<input id="mn" type="number" min="0" step="any" value="0.5"></label><label class="f">مبيعات الباركود بالفرع اللي بتتجاوز المرتجع (قطع)<input id="rs" type="number" min="0" value="5"></label></div>
   <label class="f" style="margin-top:10px">رموز أساسيات إضافية — رمز بكل سطر (غير اللي مكتوب عنها Basic بصفحة المعلومات)<textarea id="bsc" rows="2"></textarea></label>
   <label class="f" style="margin-top:10px">حد المساحة حسب<select id="ck"><option value="grp">زمرة (بنطال، بلوز...)</option><option value="cat">الصنف</option></select></label>
   <p class="hint" style="margin:10px 0 0">عدد الساريات المسموح لكل م² (فاضي = بدون حد):</p>
   <div class="g2" id="dens"></div>
 </details>
 <div id="res" hidden>
+  <div id="crit"></div>
   <div class="kp" id="kp"></div>
   <button class="btn" id="dl" hidden>تحميل ملف Excel بالنتيجة</button>
   <div class="g2"><input id="q" placeholder="بحث بالرمز أو الفرع أو اللون"><select id="fb"></select><select id="fs"><option value="on">بتعويض</option><option value="all">الكل (حتى بلا تعويض)</option><option value="ed">المعدّل يدوياً</option><option value="ad">المضاف يدوياً</option><option value="del">المحذوف</option></select></div>
@@ -94,13 +98,13 @@ const RGN=['اللاذقية','حلب','دمشق'],RG=[
 {br:'الغيدق, الفرقان, الموكامبو, ستار مول, الجمعية, المشبكة, هنانو, محردة, حماه, الانشاءات, الحواش, المحطة',ch:'حلب, دمشق, اللاذقية'},
 {br:'ابو رمانة, صحنايا, افينيو, البلدية, القصاع, المزة, النبك, جديدة, جرمانا, جورج خوري, قدسيا, قاسيون مول, دمر, السرايا, الكورنيش, مرمريتا, مشتى',ch:'دمشق, حلب, اللاذقية'}];
 $('#rg').innerHTML=RG.map((r,i)=>`<label class="f">${RGN[i]}: الفروع<textarea id="rb${i}" rows="3"></textarea></label><label class="f">${RGN[i]}: ترتيب المستودعات<input id="rc${i}"></label>`).join('');
-RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===4&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===4&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
-['lw','bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===4&&saved.zr!=null)$('#zr').checked=!!saved.zr;
+RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===5&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===5&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
+['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
 function cfg(){
   const th={},dens={};
   document.querySelectorAll('[data-s]').forEach(i=>{if(i.value!=='')th[i.dataset.s]=num(i.value)});
   document.querySelectorAll('[data-c]').forEach(i=>{if(i.value!=='')dens[i.dataset.c]=num(i.value)});
-  const c={rv:4,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value)};
+  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value)};
   try{localStorage.setItem('cfg1',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -118,6 +122,10 @@ function readBook(wb){
   return o;
 }
 const cb=s=>N(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s\d]+$/,'').replace(/\s+/g,'');
+const CT={1:'ابيض',2:'فضي مونس',3:'اسود',4:'عفني',5:'تركواز',6:'موف',7:'فوشيا',8:'زهري',9:'احمر',10:'كحلي',11:'حديدي',12:'بترولي',13:'اخضر',14:'ازرق',15:'فضي',16:'سكري',17:'بني',18:'بني شوكو',19:'احمر',20:'اخضر',22:'ريشي',24:'اصفر',32:'ازرق وسط',33:'ازرق غامق',42:'موكا',43:'بيج',44:'سومو',45:'خمري',46:'ترابي',47:'عسلي',48:'برتقالي',51:'كيوي',52:'زيتي',53:'رمادي',54:'جينز',58:'اكوا',59:'كحلي كاشف',66:'ازرق كاشف',70:'مينت غامق'};
+const CTB=new Map(Object.entries(CT).map(([d,n])=>[+d,cb(n)])),CTN=new Set(CTB.values());
+const tblAlt=(k,valid)=>{const m=String(k||'').match(/(\d{1,3})\s*$/),nm=m?CTB.get(+m[1]):null;if(!nm)return null;if(valid.has(nm))return nm;let best=null;valid.forEach(v=>{if(v&&nm.includes(v)&&!CTN.has(v)&&(!best||v.length>best.length))best=v});return best};
+const mk=s=>N(s).toLowerCase().replace(/\s+/g,'');
 const sz=s=>{const n=N(s).split(/[*\-–—+,،/\\ ]+/).filter(Boolean).length;return n>=2?n:0};
 const ALLC='كل الألوان',lst=s=>String(s||'').split(/[\n,،;]+/).map(N).filter(Boolean),kn=s=>N(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'').replace(/^ال/,'');
 const seasonY=s=>{const m=String(s||'').match(/(\d{2,4})/);if(!m)return null;let y=+m[1];if(y>=1000)y%=100;return y};
@@ -127,14 +135,16 @@ function compute(B,c){
   const dg=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,''),OFP=lst(c.ofr).map(dg).filter(Boolean),isOff=nm=>{const t=dg(nm);return OFP.some(q=>t.includes(q))};
   for(const S of B.specs){
     const sh=S.h,sI=k=>sh.indexOf(k),ic=sI('الرمز'),is=sI('القياسات'),ik=sh.findIndex(x=>x==='الألوان'||x==='الالوان'),ia=sI('الصنف'),ig=sI('زمرة'),inm=sI('اسم ورمز المادة'),ifb=sI('نوع القماش'),icl=sI('الفئة'),iss=sI('الموسم');
-    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',off:inm>=0&&isOff(N(r[inm])),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}/.test(v))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(cb).filter(Boolean):[])})});
+    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm])),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}/.test(v))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(cb).filter(Boolean):[])})});
   }
   noSeason=![...spec.values()].some(v=>v.ssn);
   spec.forEach(v=>{v.cat=c.ck==='cat'?v.cat0:v.grp});
   const AR=new Map();
   if(B.area){const ah=B.area.h,ab=ah.indexOf('الفرع'),aa=ah.findIndex(x=>x.includes('مساح'));B.area.a.slice(B.area.hi+1).forEach(r=>{if(r&&N(r[ab]))AR.set(N(r[ab]),num(r[aa]))})}
   const RET=new Set(c.rtx.split('\n').map(N).filter(Boolean)),WHS=new Set(c.wh.split('\n').map(N).filter(Boolean));
-  if(B.ret){const f=hdrFind(B.ret.a,['الفرع']);const col=f?f.h.indexOf('الفرع'):0;B.ret.a.slice(f?f.hi+1:1).forEach(r=>{if(r&&N(r[col]))RET.add(N(r[col]))})}
+  const RETM=new Set();
+  if(B.ret){const f=hdrFind(B.ret.a,['الفرع']);const col=f?f.h.indexOf('الفرع'):0,mi=f?f.h.indexOf('المادة'):-1;B.ret.a.slice(f?f.hi+1:1).forEach(r=>{if(!r||!N(r[col]))return;if(mi>=0&&N(r[mi]))RETM.add(N(r[col])+'|'+mk(r[mi]));else RET.add(N(r[col]))})}
+  const isRet=(b,cd)=>RET.has(b)||RETM.has(b+'|'+((spec.get(cd)||{}).mat||''));
   const G0=new Map();
   B.data.a.slice(B.data.hi+1).forEach((r,i)=>{
     if(!r)return;const cd=N(r[iC]),b=N(r[iB]),k=N(r[iK]);if(!cd||!b)return;
@@ -148,37 +158,40 @@ function compute(B,c){
     const sp0=spec.get(cd),valid=sp0&&sp0.cols.size?sp0.cols:null;
     if(!valid){arr.forEach(g=>G.set(g.c+'|'+g.b+'|'+g.k,g));return}
     const wgt=new Map();arr.forEach(g=>wgt.set(g.k,(wgt.get(g.k)||0)+Math.abs(g.bal)+g.sales));
-    const rep=new Map();[...wgt].sort((a,b)=>b[1]-a[1]).forEach(([k])=>{const bs=cb(k);if(bs&&valid.has(bs)&&!rep.has(bs))rep.set(bs,k)});
+    const vk=k=>{const bs=cb(k);return bs&&valid.has(bs)?bs:tblAlt(k,valid)};
+    const rep=new Map();[...wgt].sort((a,b)=>b[1]-a[1]).forEach(([k])=>{const bs=vk(k);if(bs&&!rep.has(bs))rep.set(bs,k)});
     const wsT=new Map(),brT=new Map();
-    arr.forEach(g=>{const bs=cb(g.k);if(!bs||!valid.has(bs))return;const r=rep.get(bs),m=WHS.has(g.b)?wsT:brT;m.set(r,(m.get(r)||0)+Math.max(g.bal,0))});
+    arr.forEach(g=>{const bs=vk(g.k);if(!bs)return;const r=rep.get(bs),m=WHS.has(g.b)?wsT:brT;m.set(r,(m.get(r)||0)+Math.max(g.bal,0))});
     let main=null,mv=-1;rep.forEach(r=>{const v=(wsT.get(r)||0)*1e6+(brT.get(r)||0);if(v>mv){mv=v;main=r}});
-    const map=k=>{const bs=cb(k);return bs&&valid.has(bs)?rep.get(bs):(main||k)};
+    const map=k=>{const bs=vk(k);return bs?rep.get(bs):(main||k)};
     const rows=[];
     arr.forEach(g=>{
       const nk=map(g.k),key=cd+'|'+g.b+'|'+nk;let t=G.get(key);
       if(!t){G.set(key,t={c:cd,b:g.b,k:nk,bal:0,sales:0,row:g.row});rows.push(t)}
       t.bal+=g.bal;t.sales+=g.sales;if(nk!==g.k)norm.merged++;
     });
-    if(main){const place=new Map();rows.forEach(t=>{(place.get(t.b)||place.set(t.b,[]).get(t.b)).push(t)});
-      place.forEach((ts,b)=>{const m=ts.find(t=>t.k===main);if(!m)return;
-        ts.forEach(t=>{if(t!==m&&t.bal<0&&(WHS.has(b)||t.sales<=0)){m.bal+=t.bal;t.bal=0;norm.neg++}})})}
+    {const place=new Map();rows.forEach(t=>{(place.get(t.b)||place.set(t.b,[]).get(t.b)).push(t)});
+      place.forEach((ts,b)=>{const pos=ts.filter(t=>t.bal>0).sort((x,y)=>(y.k===main)-(x.k===main)||y.bal-x.bal);
+        ts.forEach(t=>{if(t.bal<0&&(WHS.has(b)||t.sales<=0)){const before=t.bal;let need=-t.bal;for(const q of pos){if(need<=0)break;if(q.bal<=0)continue;const k=Math.min(need,q.bal);q.bal-=k;need-=k}t.bal=-need;if(t.bal!==before)norm.neg++}})})}
   });
   const byC=new Map();G.forEach(g=>{(byC.get(g.c)||byC.set(g.c,[]).get(g.c)).push(g)});
   // ألوان مخالفة بالمستودعات + مجموع رصيد كل باركود
-  const al=[],tot=new Map(),bad=g=>{const sp=spec.get(g.c);return !!(sp&&sp.cols.size&&g.k&&!sp.cols.has(cb(g.k)))};
+  const al=[],tot=new Map(),bad=g=>{const sp=spec.get(g.c);return !!(sp&&sp.cols.size&&g.k&&!sp.cols.has(cb(g.k))&&!tblAlt(g.k,sp.cols))};
   for(const g of G.values()){if(!WHS.has(g.b)||g.bal<=0)continue;if(bad(g)){al.push({c:g.c,k:g.k,q:g.bal,w:g.b,sp:spec.get(g.c)});continue}tot.set(g.c,(tot.get(g.c)||0)+g.bal)}
   // باركودات قليلة من مواسم قديمة: تُعامل كلون واحد
   const LOW=new Set();tot.forEach((q,cd)=>{const sp=spec.get(cd),y=sp?seasonY(sp.ssn):null;if(y!=null&&y<=c.osy&&q<c.olq)LOW.add(cd)});
-  const BQ=c.bq==null?50:c.bq,LQ=c.lq==null?12:c.lq,red=new Set(),unkQ=new Map();
+  const BQ=c.bq==null?50:c.bq,LQ=c.lq==null?12:c.lq,red=new Set(),unkQ=new Map(),MN=c.mn==null?0.5:c.mn,RS=c.rs==null?5:c.rs;
   spec.forEach((v,cd)=>{if(v.cols.size===1)LOW.add(cd)});
   G0.forEach(g=>{if(!WHS.has(g.b)||g.bal<=0)return;const sp0=spec.get(g.c);if(!sp0)return;const t=N(g.k),bs=cb(g.k);
-    if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||!sp0.cols.has(bs))unkQ.set(g.c,(unkQ.get(g.c)||0)+g.bal)});
+    if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!tblAlt(g.k,sp0.cols)))unkQ.set(g.c,(unkQ.get(g.c)||0)+g.bal)});
   if(BQ>0)unkQ.forEach((q,cd)=>{if(q>=BQ){red.add(cd);LOW.add(cd)}});
   const S=new Map(),cur=new Map();
   for(const g of G.values()){
     if(WHS.has(g.b)){if(g.bal<=0||bad(g))continue;const k=g.b+'|'+g.c+'|'+(LOW.has(g.c)?ALLC:g.k);S.set(k,(S.get(k)||0)+g.bal);continue}
     const sp=spec.get(g.c);if(sp&&sp.size&&g.bal>0){const kk=g.b+'|'+sp.cat;cur.set(kk,(cur.get(kk)||0)+g.bal/sp.size)}
   }
+  const cbIdx=new Map();S.forEach((v,key)=>{const q=key.split('|'),ck=q[1]+'|'+cb(q[2]);if(!cbIdx.has(ck))cbIdx.set(ck,q[2])});
+  const COMP=new Map();(c.mg||[]).forEach(t=>{const cs=String(t||'').split(/[\s,،;]+/).map(N).filter(x=>spec.has(x));cs.forEach(x=>COMP.set(x,cs.filter(y=>y!==x)))});
   const S0=new Map(S),lp=new Map(),isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;return LQ>0&&q>0&&q<=LQ};
   const plan=Q=>{const o=[];let r=Math.floor(Q);while(r>0){if(r<=8){o.push(r);break}const b=(r-8>=4)?8:r;o.push(b);r-=b}return o};
   const GG=new Map();
@@ -188,6 +201,8 @@ function compute(B,c){
   // المناطق
   const RGc=[0,1,2].map(i=>({br:lst(c.rb[i]).map(kn).filter(Boolean),ch:lst(c.rc[i]).concat(lst(c.lw)).filter((x,j,a)=>a.indexOf(x)===j)}));
   const rc=new Map(),regOf=b=>{if(rc.has(b))return rc.get(b);const ci=colOf(b),nb=kn(ci>=0?FC[ci]:b);let best=-1,bs=0;RGc.forEach((r,i)=>r.br.forEach(e=>{let sc=0;if(nb===e)sc=1000+e.length;else if(ci<0&&Math.min(nb.length,e.length)>=3&&(nb.includes(e)||e.includes(nb)))sc=Math.min(nb.length,e.length);if(sc>bs){bs=sc;best=i}}));rc.set(b,best);return best};
+  const bsales=new Map();for(const g of G.values()){if(WHS.has(g.b))continue;const kk=g.c+'|'+g.b;bsales.set(kk,(bsales.get(kk)||0)+Math.max(g.sales,0))}
+  const retBlock=(b,cd)=>isRet(b,cd)&&!(RS>0&&(bsales.get(cd+'|'+b)||0)>=RS);
   const special=new Set(c.sp.split('\n').map(N).filter(Boolean)),rev=[],skip=[],cand=[],bws=new Set(lst(c.bwc).map(cb));
   for(const g of GG.values()){
     const sp=spec.get(g.c);
@@ -197,6 +212,7 @@ function compute(B,c){
     const th=c.th[sp.size];let n;
     if(!th){n=0;if(g.sales>=1&&g.bal<=0)n=1;if(g.sales>=2)n=Math.max(n,Math.ceil(g.sales/sp.size))}
     else n=c.mode==='1'?Math.floor((g.sales+sp.size-th)/sp.size):(g.sales>=th?1:0);
+    if(n<=0&&MN>0&&g.sales>=1&&g.bal<MN*sp.size)n=1;
     if(n<=0)continue;
     Object.assign(g,{size:sp.size,cat:sp.cat,grp:sp.grp,cat0:sp.cat0,n,area:AR.get(g.b)||0,give:0,pieces:0,bas:sp.bas,off:sp.off,ssn:sp.ssn,nt:!th,bw:g.k!==ALLC&&bws.has(cb(g.k)),reg:regOf(g.b),big:false,src:''});
     cand.push(g);
@@ -209,28 +225,36 @@ function compute(B,c){
   const need=[];
   for(const g of cand){
     if(g.reg<0){rev.push({...g,why:'فرع غير مصنّف بأي منطقة (راجع الإعدادات)'});continue}
-    if(RET.has(g.b)){g.st='مرتجع: لا تعويض آلي';skip.push(g);continue}
+    if(retBlock(g.b,g.c)){g.st='مرتجع: لا تعويض آلي';skip.push(g);continue}
     if(!special.has(g.b)&&!g.bas&&!g.off&&!g.nt&&g.bal>=c.allow*g.size){g.st='رصيد قائم: لا تعويض';skip.push(g);continue}
     need.push(g);
   }
   // التوزيع: الأساسيات أولاً (الأسود/الأبيض ثم الفرع الكبير) ثم حسب المبيعات
   const pr=g=>(g.off?8:0)+(g.bas?4+(g.bw?2:0)+(g.big?1:0):0),used=new Map(),out=[];
-  need.sort((x,y)=>pr(y)-pr(x)||y.sales-x.sales||x.bal-y.bal||y.area-x.area);
+  const hm=g=>g.bal<MN*g.size?0:1,cv=g=>g.bal/Math.max(g.sales,1);
+  need.sort((x,y)=>pr(y)-pr(x)||hm(x)-hm(y)||cv(x)-cv(y)||y.sales-x.sales||y.area-x.area);
   for(const g of need){
-    const ch=RGc[g.reg].ch,k=g.c+'|'+g.k;let src='',av=-1;
-    const aOf=w=>{const q=Math.max(S.get(w+'|'+k)||0,0);if(q<=0)return 0;if(isLow(w,g.c,g.k)){const st=lp.get(w+'|'+k);return !st||st.i<st.plan.length?99:0}return Math.floor(q/g.size)};
-    for(const w of ch){const a=aOf(w);if(a>=g.n){src=w;av=a;break}if(a>av){av=a;src=w}}
+    const ch=RGc[g.reg].ch,cands=[],addC=(cd,kk)=>ch.forEach(w=>cands.push({w,cd,kk}));
+    addC(g.c,g.k);
+    (COMP.get(g.c)||[]).forEach(cd2=>{const sp2=spec.get(cd2);if(!sp2||sp2.size!==g.size)return;const kk2=cbIdx.get(cd2+'|'+cb(g.k));if(kk2!=null)addC(cd2,kk2)});
+    const aOf=x=>{const key=x.w+'|'+x.cd+'|'+x.kk,q=Math.max(S.get(key)||0,0);if(q<=0)return 0;if(isLow(x.w,x.cd,x.kk)){const st=lp.get(key);return !st||st.i<st.plan.length?99:0}return Math.floor(q/g.size)};
+    let bx=null,av=-1;
+    for(const x of cands){const a=aOf(x);if(a>=g.n){bx=x;av=a;break}if(a>av){av=a;bx=x}}
     if(av<=0){g.st='لا يوجد رصيد بالمستودع';skip.push(g);continue}
-    if(isLow(src,g.c,g.k)){const key=src+'|'+k;let st=lp.get(key);if(!st)lp.set(key,st={plan:plan(S0.get(key)),i:0});const b=st.plan[st.i++];g.give=Math.ceil(b/g.size);g.pieces=b;g.src=src;S.set(key,S.get(key)-b);g.st='دفعة كمية قليلة';out.push(g);continue}
+    let gg=g;
+    if(bx.cd!==g.c){const rw=G.get(bx.cd+'|'+g.b+'|'+bx.kk);gg={...g,c:bx.cd,k:bx.kk,ac:g.c,row:rw?rw.row:null,bal:rw?rw.bal:0}}
+    const src=bx.w,kc=bx.cd+'|'+bx.kk;
+    if(isLow(src,bx.cd,bx.kk)){const key=src+'|'+kc;let st=lp.get(key);if(!st)lp.set(key,st={plan:plan(S0.get(key)),i:0});const b=st.plan[st.i++];gg.give=Math.ceil(b/g.size);gg.pieces=b;gg.src=src;S.set(key,S.get(key)-b);gg.st='دفعة كمية قليلة';g.sv=1;out.push(gg);continue}
     let give=Math.min(g.n,av);const d=c.dens[g.cat],uk=g.b+'|'+g.cat,u=used.get(uk)||cur.get(uk)||0;
     if(d&&g.area)give=Math.max(0,Math.min(give,Math.floor(g.area*d-u)));
-    g.give=give;g.pieces=give*g.size;g.src=src;S.set(src+'|'+k,S.get(src+'|'+k)-g.pieces);used.set(uk,u+give);
-    g.st=give===g.n?'كامل':give>0?'جزئي':'لا مجال (حد المساحة/المستودع)';out.push(g);
+    gg.give=give;gg.pieces=give*g.size;gg.src=src;S.set(src+'|'+kc,S.get(src+'|'+kc)-gg.pieces);used.set(uk,u+give);
+    gg.st=give===g.n?'كامل':give>0?'جزئي':'لا مجال (حد المساحة/المستودع)';if(gg.pieces>0)g.sv=1;out.push(gg);
   }
+
   // توزيع المتبقي والمكسّر (قطع مفردة): العروض دائماً أولاً، وبعدها باقي الأصناف إذا كان التصفير مفعّلاً
   const outBy=new Map();out.forEach(g=>outBy.set(g.c+'|'+g.b+'|'+g.k,g));
   const rcv=new Map(),rcvC=new Map(),push=(m,k,v)=>{let a=m.get(k);if(!a)m.set(k,a=[]);a.push(v)};
-  for(const g of GG.values()){if(g.sales<=0||RET.has(g.b)||!spec.has(g.c))continue;const rg=regOf(g.b);if(rg<0)continue;push(rcv,g.c+'|'+g.k,{b:g.b,rg,s:g.sales,g});push(rcvC,g.c,{b:g.b,rg,s:g.sales,g:null})}
+  for(const g of GG.values()){if(g.sales<=0||retBlock(g.b,g.c)||!spec.has(g.c))continue;const rg=regOf(g.b);if(rg<0)continue;push(rcv,g.c+'|'+g.k,{b:g.b,rg,s:g.sales,g});push(rcvC,g.c,{b:g.b,rg,s:g.sales,g:null})}
   const spread=(w,cd,k)=>{
     const sk=w+'|'+cd+'|'+k,rem=Math.floor(S.get(sk)||0);if(rem<=0)return;
     let rs=(rcv.get(cd+'|'+k)||[]).map(x=>({...x}));
@@ -249,7 +273,9 @@ function compute(B,c){
     });
   };
   [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(spec.get(q[1]).off||c.zr)spread(q[0],q[1],q[2])});
-  return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
+  const critM=new Map();cand.forEach(g=>{if(!(g.sales>=1&&g.bal<MN*g.size))return;const e=critM.get(g.b)||critM.set(g.b,{b:g.b,n:0,sales:0,unmet:0,codes:[]}).get(g.b);e.n++;e.sales+=g.sales;if(!g.sv){e.unmet++;e.codes.push(g.c+' '+g.k)}});
+  const crit=[...critM.values()].sort((a,b)=>b.unmet-a.unmet||b.n-a.n||b.sales-a.sales);
+  return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,crit,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
     full:out.filter(g=>g.st==='كامل').length,part:out.filter(g=>g.st==='جزئي').length,none:out.filter(g=>!g.pieces).length,
     left:[...S].reduce((x,e)=>x+Math.max(e[1],0),0)};
 }
@@ -263,6 +289,7 @@ function render(){
   const src=fs==='del'?r.out.concat(AD).filter(g=>EX.has(idOf(g))):fs==='ad'?o.filter(g=>g.ad):fs==='ed'?o.filter(g=>PE[idOf(g)]!=null):fs==='all'?r.out.concat(AD).filter(g=>!EX.has(idOf(g))).map(ONE):o.filter(g=>g.pieces>0),
     vis=src.filter(g=>(!Q||(g.c+' '+g.b+' '+g.k).includes(Q))&&(!fbv||g.b===fbv));
   $('#kp').innerHTML=[['إجمالي التعويض (قطع)',o.reduce((x,g)=>x+g.pieces,0)],['عدد الساريات',o.reduce((x,g)=>x+g.give,0)],['حالات التعويض',o.filter(g=>g.pieces>0).length],['تحتاج مراجعة',r.rev.length],['مستبعد',r.skip.length],['تنبيهات',r.al.length],['المتبقي بالمستودع (قطع)',r.left+r.out.reduce((x,g)=>x+g.pieces,0)-o.reduce((x,g)=>x+g.pieces,0)]].map(k=>`<div><b>${k[1]}</b>${k[0]}</div>`).join('');
+  $('#crit').innerHTML=r.crit&&r.crit.length?'<div class="card" style="border-color:#d99"><b>فروع حرجة (رصيدها تحت الحد الأدنى وعليها مبيعات)</b>'+r.crit.slice(0,6).map(e=>`<div style="margin-top:6px">${esc(e.b.replace('فرع ',''))}: ${e.n} صنف حرج${e.unmet?` — <span style="color:var(--bad)">${e.unmet} بلا تعويض</span>`:''}</div>`).join('')+'</div>':'';
   const cl=g=>g.st==='كامل'?'ok':g.st==='جزئي'||g.ad||g.st==='معدّل يدوياً'?'warn':'bad';
   $('#t-a').innerHTML=tb(['','الرمز','الفرع','اللون','الموسم','مبيعات','رصيد','ساريات','تعويض (قطع)','الحالة'],vis.slice(0,L).map(g=>`<tr class="${EX.has(idOf(g))?'dl':''}" ${R.red&&R.red.has(g.c)?'style="background:#fbd5d5"':''}><td><button class="x" ${EX.has(idOf(g))?'data-un':'data-id'}="${esc(idOf(g))}">${EX.has(idOf(g))?'↩':'✕'}</button></td><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${esc(ssnOf(g))}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.give}/${g.n}</td><td><input type="number" min="0" data-pe="${esc(idOf(g))}" value="${g.pieces}"></td><td class="${cl(g)}">${g.st}</td></tr>`))+more(vis)+(EX.size?`<p style="padding:8px"><button class="x" id="un">استرجاع المحذوف (${EX.size})</button></p>`:'');
   $('#t-b').innerHTML=tb(['الرمز','الفرع','اللون','مبيعات','رصيد','السبب'],r.rev.slice(0,L).map(g=>`<tr><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${g.sales}</td><td>${g.bal}</td><td class="warn">${g.why}</td></tr>`))+more(r.rev);
@@ -375,7 +402,7 @@ function outBook(){
     }
     add(n,a);
   }
-  add('نتيجة التعويض',[['الرمز','الفرع','اللون','الصنف','زمرة','الموسم','السيري (قطع)','مبيعات','رصيد','ساريات مطلوبة','ساريات معوَّضة','تعويض (قطع)','منها من المتبقي (قطع)','الحالة','المستودع المصدر','أساسي','عرض','فرع كبير']].concat(OUT().map(g=>[g.c,g.b,g.k,g.cat0||(R.sp.get(g.c)||{}).cat0,g.grp||(R.sp.get(g.c)||{}).grp,ssnOf(g),g.size,g.sales,g.bal,g.n,g.give,g.pieces,g.xt||'',g.st,g.src||'',g.bas?'نعم':'',g.off?'نعم':'',g.big?'نعم':''])));
+  add('نتيجة التعويض',[['الرمز','الفرع','اللون','الصنف','زمرة','الموسم','السيري (قطع)','مبيعات','رصيد','ساريات مطلوبة','ساريات معوَّضة','تعويض (قطع)','منها من المتبقي (قطع)','الحالة','المستودع المصدر','أساسي','عرض','فرع كبير','باركود الطلب (مكمّل)']].concat(OUT().map(g=>[g.c,g.b,g.k,g.cat0||(R.sp.get(g.c)||{}).cat0,g.grp||(R.sp.get(g.c)||{}).grp,ssnOf(g),g.size,g.sales,g.bal,g.n,g.give,g.pieces,g.xt||'',g.st,g.src||'',g.bas?'نعم':'',g.off?'نعم':'',g.big?'نعم':'',g.ac||''])));
   add('تحتاج مراجعة',[['الرمز','الفرع','اللون','مبيعات','رصيد','السبب']].concat(R.rev.map(g=>[g.c,g.b,g.k,g.sales,g.bal,g.why])));
   add('مستبعد',[['الرمز','الفرع','اللون','مبيعات','رصيد','السبب']].concat(R.skip.map(g=>[g.c,g.b,g.k,g.sales,g.bal,g.st])));
   add('المستودع المتبقي',[['المستودع','الرمز','اللون','المتبقي (قطع)']].concat([...WADJ()].filter(e=>e[1]>0).map(e=>e[0].split('|').concat(e[1]))));
