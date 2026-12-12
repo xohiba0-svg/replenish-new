@@ -33,7 +33,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
 </head>
 <body>
 <main>
-<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 9</small></h1>
+<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 10</small></h1>
 <p class="sub">ارفع ملف الإكسل (ورقة1 وورقة2 وورقة3 وصفحة المرتجعات) والتطبيق بيحسب عمود «تعويض».</p>
 <div class="card">
   <label class="up"><input type="file" id="f" accept=".xlsx,.xlsm,.xls"><span id="ft">اختر ملف الإكسل</span></label>
@@ -60,13 +60,17 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
     <label class="f">آخر موسم قديم (سنة البداية، مثلاً 25)<input id="osy" type="number" value="25"></label>
     <label class="f">حد الكمية القليلة (قطع)<input id="olq" type="number" value="25"></label>
     <label class="f">كمية كبيرة بدون لون: من كم قطعة؟<input id="bq" type="number" value="50"></label>
-    <label class="f">كمية قليلة: دفعة واحدة أو 4 أو 8 (≤ قطع)<input id="lq" type="number" value="12"></label>
+    <label class="f">كمية قليلة (≤ قطع): تُجمّع وتروح للفروع الكبيرة<input id="lq" type="number" value="12"></label>
   </div>
   <label class="f" style="margin-top:10px">كلمة العروض داخل اسم المادة (مثال 1+1) — فاصلة بين أكثر من كلمة<input id="ofr" value="1+1"></label>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="zr" style="width:auto"> تصفير المستودعات: توزيع كل المتبقي والمكسّر على الفروع الطالبة</label>
   <p class="hint" style="margin:10px 0 0">الباركودات المتطابقة (المكمّلة): بكل خانة باركودين بفاصلة. لو نقص لون بباركود، بيتعوّض من نفس اللون بالباركود التاني (بشرط نفس عدد القياسات)، وبيظهر بسطر الباركود اللي انسحب منه:</p>
   <div class="g2"><input id="mg0" placeholder="باركود1, باركود2"><input id="mg1" placeholder="باركود1, باركود2"><input id="mg2" placeholder="باركود1, باركود2"><input id="mg3" placeholder="باركود1, باركود2"></div>
   <div class="g2" style="margin-top:10px"><label class="f">الحد الأدنى للرصيد (ساريات): الفرع اللي رصيده أقل منه وباع بيتعوّض<input id="mn" type="number" min="0" step="any" value="0.5"></label><label class="f">مبيعات الباركود بالفرع اللي بتتجاوز المرتجع (قطع)<input id="rs" type="number" min="0" value="5"></label></div>
+  <div class="g2" style="margin-top:10px"><label class="f">شحنة الكمية القليلة: أقل عدد قطع<input id="lmin" type="number" min="1" value="4"></label><label class="f">شحنة الكمية القليلة: أكبر عدد قطع<input id="lmax" type="number" min="1" value="10"></label></div>
+  <label class="f" style="margin-top:10px">الفروع الكبيرة النشطة لشحنات الكميات القليلة (اسم الفرع بفاصلة؛ الباقي مستثنى)<textarea id="bl" rows="2">ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة</textarea></label>
+  <label class="f" style="margin-top:10px">فئات عروض 1+1 (الزمر كما بصفحة المعلومات، بفاصلة؛ فاضي = كل العروض)<input id="oc" value="بلوز, جاكيت, بنطال, بيجاما"></label>
+  <label class="f" style="margin-top:10px">التعويض التراكمي: فرع بكل سطر مع الحد المطلوب بالقطع، مثل «ستار مول: 12». الفرع اللي بتكتبه هون بيتعوّض (الحد المطلوب − رصيده) بدل المبيعات، لكل باركود ولون عليه مبيعات<textarea id="cum" rows="3"></textarea></label>
   <label class="f" style="margin-top:10px">رموز أساسيات إضافية — رمز بكل سطر (غير اللي مكتوب عنها Basic بصفحة المعلومات)<textarea id="bsc" rows="2"></textarea></label>
   <label class="f" style="margin-top:10px">حد المساحة حسب<select id="ck"><option value="grp">زمرة (بنطال، بلوز...)</option><option value="cat">الصنف</option></select></label>
   <p class="hint" style="margin:10px 0 0">عدد الساريات المسموح لكل م² (فاضي = بدون حد):</p>
@@ -99,12 +103,12 @@ const RGN=['اللاذقية','حلب','دمشق'],RG=[
 {br:'ابو رمانة, صحنايا, افينيو, البلدية, القصاع, المزة, النبك, جديدة, جرمانا, جورج خوري, قدسيا, قاسيون مول, دمر, السرايا, الكورنيش, مرمريتا, مشتى',ch:'دمشق, حلب, اللاذقية'}];
 $('#rg').innerHTML=RG.map((r,i)=>`<label class="f">${RGN[i]}: الفروع<textarea id="rb${i}" rows="3"></textarea></label><label class="f">${RGN[i]}: ترتيب المستودعات<input id="rc${i}"></label>`).join('');
 RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===5&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===5&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
-['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
+['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
 function cfg(){
   const th={},dens={};
   document.querySelectorAll('[data-s]').forEach(i=>{if(i.value!=='')th[i.dataset.s]=num(i.value)});
   document.querySelectorAll('[data-c]').forEach(i=>{if(i.value!=='')dens[i.dataset.c]=num(i.value)});
-  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value)};
+  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value};
   try{localStorage.setItem('cfg1',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -129,13 +133,15 @@ const mk=s=>N(s).toLowerCase().replace(/\s+/g,'');
 const sz=s=>{const n=N(s).split(/[*\-–—+,،/\\ ]+/).filter(Boolean).length;return n>=2?n:0};
 const ALLC='كل الألوان',lst=s=>String(s||'').split(/[\n,،;]+/).map(N).filter(Boolean),kn=s=>N(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'').replace(/^ال/,'');
 const seasonY=s=>{const m=String(s||'').match(/(\d{2,4})/);if(!m)return null;let y=+m[1];if(y>=1000)y%=100;return y};
+const fcIdx=nm=>{const n=kn(nm);if(!n)return -1;let best=-1,bl=0;FC.forEach((f,i)=>{const k=kn(f);let sc=0;if(k===n)sc=1000+k.length;else if(Math.min(k.length,n.length)>=3&&(k.includes(n)||n.includes(k)))sc=Math.min(k.length,n.length);if(sc>bl){bl=sc;best=i}});return best};
 function compute(B,c){
   const dh=B.data.h,ix=k=>dh.indexOf(k),iC=ix('الرمز'),iB=ix('الفرع'),iK=ix('اللون'),iR=ix('الرصيد'),iS=ix('المبيعات');
   const spec=new Map(),manB=new Set(lst(c.bsc));let noSeason=true;
+  const OCT=lst(c.oc==null?'بلوز, جاكيت, بنطال, بيجاما':c.oc).map(kn).filter(Boolean),catOK=t=>!OCT.length||OCT.some(x=>kn(t).includes(x));
   const dg=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,''),OFP=lst(c.ofr).map(dg).filter(Boolean),isOff=nm=>{const t=dg(nm);return OFP.some(q=>t.includes(q))};
   for(const S of B.specs){
     const sh=S.h,sI=k=>sh.indexOf(k),ic=sI('الرمز'),is=sI('القياسات'),ik=sh.findIndex(x=>x==='الألوان'||x==='الالوان'),ia=sI('الصنف'),ig=sI('زمرة'),inm=sI('اسم ورمز المادة'),ifb=sI('نوع القماش'),icl=sI('الفئة'),iss=sI('الموسم');
-    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm])),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}/.test(v))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(cb).filter(Boolean):[])})});
+    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm]))&&catOK((ig>=0?N(r[ig]):'')+' '+(ia>=0?N(r[ia]):'')),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}/.test(v))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(cb).filter(Boolean):[])})});
   }
   noSeason=![...spec.values()].some(v=>v.ssn);
   spec.forEach(v=>{v.cat=c.ck==='cat'?v.cat0:v.grp});
@@ -145,6 +151,8 @@ function compute(B,c){
   const RETM=new Set();
   if(B.ret){const f=hdrFind(B.ret.a,['الفرع']);const col=f?f.h.indexOf('الفرع'):0,mi=f?f.h.indexOf('المادة'):-1;B.ret.a.slice(f?f.hi+1:1).forEach(r=>{if(!r||!N(r[col]))return;if(mi>=0&&N(r[mi]))RETM.add(N(r[col])+'|'+mk(r[mi]));else RET.add(N(r[col]))})}
   const isRet=(b,cd)=>RET.has(b)||RETM.has(b+'|'+((spec.get(cd)||{}).mat||''));
+  const cumM=new Map();String(c.cum||'').split('\n').forEach(l=>{const m=l.split(/[:：=]/);if(m.length<2)return;const i=fcIdx(m[0]),v=+N(m[1]);if(i>=0&&v>0)cumM.set(i,v)});
+  const cumOf=b=>{const i=colOf(b);return i>=0?(cumM.get(i)||0):0};
   const G0=new Map();
   B.data.a.slice(B.data.hi+1).forEach((r,i)=>{
     if(!r)return;const cd=N(r[iC]),b=N(r[iB]),k=N(r[iK]);if(!cd||!b)return;
@@ -192,8 +200,9 @@ function compute(B,c){
   }
   const cbIdx=new Map();S.forEach((v,key)=>{const q=key.split('|'),ck=q[1]+'|'+cb(q[2]);if(!cbIdx.has(ck))cbIdx.set(ck,q[2])});
   const COMP=new Map();(c.mg||[]).forEach(t=>{const cs=String(t||'').split(/[\s,،;]+/).map(N).filter(x=>spec.has(x));cs.forEach(x=>COMP.set(x,cs.filter(y=>y!==x)))});
-  const S0=new Map(S),lp=new Map(),isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;return LQ>0&&q>0&&q<=LQ};
-  const plan=Q=>{const o=[];let r=Math.floor(Q);while(r>0){if(r<=8){o.push(r);break}const b=(r-8>=4)?8:r;o.push(b);r-=b}return o};
+  const LMIN=c.lmin>0?c.lmin:4,LMAX=c.lmax>=LMIN?c.lmax:Math.max(LMIN,10),bigIdx=new Set(lst(c.bl==null?'ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة':c.bl).map(fcIdx).filter(i=>i>=0)),bigB=b=>{const i=colOf(b);return i>=0&&bigIdx.has(i)};
+  const S0=new Map(S),lp=new Map(),isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;return LQ>0&&q>0&&q<=LQ&&!(spec.get(cd)||{}).off};
+  const plan=Q=>{Q=Math.floor(Q);if(Q<LMIN)return[];if(Q<=LMAX)return[Q];const n=Math.ceil(Q/LMAX),b=Math.floor(Q/n),r=Q-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))};
   const GG=new Map();
   for(const g of G.values()){if(WHS.has(g.b))continue;
     if(LOW.has(g.c)){const key=g.c+'|'+g.b+'|'+ALLC;let a=GG.get(key);if(!a)GG.set(key,a={c:g.c,b:g.b,k:ALLC,bal:0,sales:0,row:g.row});a.bal+=g.bal;a.sales+=g.sales}
@@ -213,8 +222,9 @@ function compute(B,c){
     if(!th){n=0;if(g.sales>=1&&g.bal<=0)n=1;if(g.sales>=2)n=Math.max(n,Math.ceil(g.sales/sp.size))}
     else n=c.mode==='1'?Math.floor((g.sales+sp.size-th)/sp.size):(g.sales>=th?1:0);
     if(n<=0&&MN>0&&g.sales>=1&&g.bal<MN*sp.size)n=1;
+    const ct=cumOf(g.b);if(ct>0)n=g.sales>=1?Math.ceil(Math.max(0,ct-g.bal)/sp.size):0;
     if(n<=0)continue;
-    Object.assign(g,{size:sp.size,cat:sp.cat,grp:sp.grp,cat0:sp.cat0,n,area:AR.get(g.b)||0,give:0,pieces:0,bas:sp.bas,off:sp.off,ssn:sp.ssn,nt:!th,bw:g.k!==ALLC&&bws.has(cb(g.k)),reg:regOf(g.b),big:false,src:''});
+    Object.assign(g,{size:sp.size,cat:sp.cat,grp:sp.grp,cat0:sp.cat0,n,area:AR.get(g.b)||0,give:0,pieces:0,bas:sp.bas,off:sp.off,ssn:sp.ssn,nt:!th,cm:ct>0,bw:g.k!==ALLC&&bws.has(cb(g.k)),reg:regOf(g.b),big:false,src:''});
     cand.push(g);
   }
   // الفرع الكبير: مساحة ≥ المتوسط × معامل + ضمن أعلى نسبة مبيعات بمنطقته (للباركودات المستهدفة)
@@ -226,7 +236,7 @@ function compute(B,c){
   for(const g of cand){
     if(g.reg<0){rev.push({...g,why:'فرع غير مصنّف بأي منطقة (راجع الإعدادات)'});continue}
     if(retBlock(g.b,g.c)){g.st='مرتجع: لا تعويض آلي';skip.push(g);continue}
-    if(!special.has(g.b)&&!g.bas&&!g.off&&!g.nt&&g.bal>=c.allow*g.size){g.st='رصيد قائم: لا تعويض';skip.push(g);continue}
+    if(!special.has(g.b)&&!g.bas&&!g.off&&!g.nt&&!g.cm&&g.bal>=c.allow*g.size){g.st='رصيد قائم: لا تعويض';skip.push(g);continue}
     need.push(g);
   }
   // التوزيع: الأساسيات أولاً (الأسود/الأبيض ثم الفرع الكبير) ثم حسب المبيعات
@@ -237,7 +247,7 @@ function compute(B,c){
     const ch=RGc[g.reg].ch,cands=[],addC=(cd,kk)=>ch.forEach(w=>cands.push({w,cd,kk}));
     addC(g.c,g.k);
     (COMP.get(g.c)||[]).forEach(cd2=>{const sp2=spec.get(cd2);if(!sp2||sp2.size!==g.size)return;const kk2=cbIdx.get(cd2+'|'+cb(g.k));if(kk2!=null)addC(cd2,kk2)});
-    const aOf=x=>{const key=x.w+'|'+x.cd+'|'+x.kk,q=Math.max(S.get(key)||0,0);if(q<=0)return 0;if(isLow(x.w,x.cd,x.kk)){const st=lp.get(key);return !st||st.i<st.plan.length?99:0}return Math.floor(q/g.size)};
+    const aOf=x=>{const key=x.w+'|'+x.cd+'|'+x.kk,q=Math.max(S.get(key)||0,0);if(q<=0)return 0;if(isLow(x.w,x.cd,x.kk)){if(!bigB(g.b))return 0;const st=lp.get(key)||{plan:plan(S0.get(key)),i:0};return st.i<st.plan.length?99:0}return Math.floor(q/g.size)};
     let bx=null,av=-1;
     for(const x of cands){const a=aOf(x);if(a>=g.n){bx=x;av=a;break}if(a>av){av=a;bx=x}}
     if(av<=0){g.st='لا يوجد رصيد بالمستودع';skip.push(g);continue}
@@ -259,10 +269,10 @@ function compute(B,c){
     const sk=w+'|'+cd+'|'+k,rem=Math.floor(S.get(sk)||0);if(rem<=0)return;
     let rs=(rcv.get(cd+'|'+k)||[]).map(x=>({...x}));
     if(!rs.length){const m=new Map();(rcvC.get(cd)||[]).forEach(x=>{const e=m.get(x.b);if(e)e.s+=x.s;else m.set(x.b,{...x})});rs=[...m.values()]}
-    rs=rs.filter(r=>{if(!RGc[r.rg].ch.includes(w))return false;const e=outBy.get(cd+'|'+r.b+'|'+k);return !e||e.src===w});
+    rs=rs.filter(r=>{if(!(spec.get(cd)||{}).off&&!RGc[r.rg].ch.includes(w))return false;if(isLow(w,cd,k)&&!bigB(r.b))return false;const e=outBy.get(cd+'|'+r.b+'|'+k);if(isLow(w,cd,k))return !e;return !e||e.src===w});
     if(!rs.length)return;
     const t1=rs.filter(r=>RGc[r.rg].ch[0]===w);if(t1.length)rs=t1;
-    if(isLow(w,cd,k)){let bt=plan(rem);if(rs.length<bt.length)bt=[rem];rs.sort((a,b)=>b.s-a.s);rs.forEach((r,i)=>{r.q=bt[i]||0})}
+    if(isLow(w,cd,k)){const bt=plan(rem);rs.sort((a,b)=>b.s-a.s);rs.forEach((r,i)=>{r.q=bt[i]||0})}
     else{const tot=rs.reduce((x,r)=>x+r.s,0);let left=rem;
     rs.forEach(r=>{const q=rem*r.s/tot;r.q=Math.floor(q);r.f=q-r.q;left-=r.q});
     rs.slice().sort((a,b)=>b.f-a.f||b.s-a.s).forEach(r=>{if(left>0){r.q++;left--}})}
@@ -272,7 +282,7 @@ function compute(B,c){
       e.src=w;e.pieces+=r.q;e.xt=(e.xt||0)+r.q;S.set(sk,S.get(sk)-r.q);
     });
   };
-  [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(spec.get(q[1]).off||c.zr)spread(q[0],q[1],q[2])});
+  [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(spec.get(q[1]).off||c.zr||isLow(q[0],q[1],q[2]))spread(q[0],q[1],q[2])});
   const critM=new Map();cand.forEach(g=>{if(!(g.sales>=1&&g.bal<MN*g.size))return;const e=critM.get(g.b)||critM.set(g.b,{b:g.b,n:0,sales:0,unmet:0,codes:[]}).get(g.b);e.n++;e.sales+=g.sales;if(!g.sv){e.unmet++;e.codes.push(g.c+' '+g.k)}});
   const crit=[...critM.values()].sort((a,b)=>b.unmet-a.unmet||b.n-a.n||b.sales-a.sales);
   return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,crit,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
