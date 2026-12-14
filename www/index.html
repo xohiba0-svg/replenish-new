@@ -33,7 +33,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
 </head>
 <body>
 <main>
-<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 11</small></h1>
+<h1>حساب تعويض الساريات <small style="font-size:12px;color:var(--mut);font-weight:400">الإصدار 12</small></h1>
 <p class="sub">ارفع ملف الإكسل (ورقة1 وورقة2 وورقة3 وصفحة المرتجعات) والتطبيق بيحسب عمود «تعويض».</p>
 <div class="card">
   <label class="up"><input type="file" id="f" accept=".xlsx,.xlsm,.xls"><span id="ft">اختر ملف الإكسل</span></label>
@@ -60,15 +60,18 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
     <label class="f">آخر موسم قديم (سنة البداية، مثلاً 25)<input id="osy" type="number" value="25"></label>
     <label class="f">حد الكمية القليلة (قطع)<input id="olq" type="number" value="25"></label>
     <label class="f">كمية كبيرة بدون لون: من كم قطعة؟<input id="bq" type="number" value="50"></label>
-    <label class="f">كمية قليلة (≤ قطع): تُجمّع وتروح للفروع الكبيرة<input id="lq" type="number" value="12"></label>
+    <label class="f">كمية قليلة (≤ قطع): تُجمّع وتروح للفروع الكبيرة<input id="lq" type="number" value="20"></label>
   </div>
+  <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="lo" checked style="width:auto"> العروض (1+1) تتبع قاعدة الكمية القليلة أيضاً (ما بينبعت أقل من الحد الأدنى للفرع)</label>
+  <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="er" style="width:auto"> استبعاد الفرع اللي باع أقل من ساري وعنده رصيد قائم (إذا مطفي: أي فرع وصلت مبيعاته للعتبة بيتعوّض)</label>
+  <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ds" style="width:auto"> تضمين ورقة الحركة (الأرصدة والمبيعات) داخل ملف النتيجة (بيكبّر الملف كثير)</label>
   <label class="f" style="margin-top:10px">كلمة العروض داخل اسم المادة (مثال 1+1) — فاصلة بين أكثر من كلمة<input id="ofr" value="1+1"></label>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="zr" style="width:auto"> تصفير المستودعات: توزيع كل المتبقي والمكسّر على الفروع الطالبة</label>
   <p class="hint" style="margin:10px 0 0">الباركودات المتطابقة (المكمّلة): بكل خانة باركودين بفاصلة. لو نقص لون بباركود، بيتعوّض من نفس اللون بالباركود التاني (بشرط نفس عدد القياسات)، وبيظهر بسطر الباركود اللي انسحب منه:</p>
   <div class="g2"><input id="mg0" placeholder="باركود1, باركود2"><input id="mg1" placeholder="باركود1, باركود2"><input id="mg2" placeholder="باركود1, باركود2"><input id="mg3" placeholder="باركود1, باركود2"></div>
   <div class="g2" style="margin-top:10px"><label class="f">الحد الأدنى للرصيد (ساريات): الفرع اللي رصيده أقل منه وباع بيتعوّض<input id="mn" type="number" min="0" step="any" value="0.5"></label><label class="f">مبيعات الباركود بالفرع اللي بتتجاوز المرتجع (قطع)<input id="rs" type="number" min="0" value="5"></label></div>
-  <div class="g2" style="margin-top:10px"><label class="f">شحنة الكمية القليلة: أقل عدد قطع<input id="lmin" type="number" min="1" value="4"></label><label class="f">شحنة الكمية القليلة: أكبر عدد قطع<input id="lmax" type="number" min="1" value="10"></label></div>
-  <label class="f" style="margin-top:10px">الفروع الكبيرة النشطة لشحنات الكميات القليلة (اسم الفرع بفاصلة؛ الباقي مستثنى)<textarea id="bl" rows="2">ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة</textarea></label>
+  <div class="g2" style="margin-top:10px"><label class="f">شحنة الكمية القليلة: أقل عدد قطع للفرع<input id="lmin" type="number" min="1" value="8"></label><label class="f">شحنة الكمية القليلة: أكبر عدد قطع<input id="lmax" type="number" min="1" value="10"></label></div>
+  <label class="f" style="margin-top:10px">الفروع الأهم والأكثر مبيعاً لشحنات الكميات القليلة (اسم الفرع بفاصلة؛ الفروع المكتوبة بخانة التعويض التراكمي بتنضاف تلقائياً)<textarea id="bl" rows="2">ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة</textarea></label>
   <label class="f" style="margin-top:10px">فئات عروض 1+1 (الزمر كما بصفحة المعلومات، بفاصلة؛ فاضي = كل العروض)<input id="oc" value="بلوز, جاكيت, بنطال, بيجاما"></label>
   <label class="f" style="margin-top:10px">التعويض التراكمي: فرع بكل سطر مع الحد المطلوب بالقطع، مثل «ستار مول: 12». الفرع اللي بتكتبه هون بيتعوّض (الحد المطلوب − رصيده) بدل المبيعات، لكل باركود ولون عليه مبيعات<textarea id="cum" rows="3"></textarea></label>
   <label class="f" style="margin-top:10px">رموز أساسيات إضافية — رمز بكل سطر (غير اللي مكتوب عنها Basic بصفحة المعلومات)<textarea id="bsc" rows="2"></textarea></label>
@@ -103,12 +106,12 @@ const RGN=['اللاذقية','حلب','دمشق'],RG=[
 {br:'ابو رمانة, صحنايا, افينيو, البلدية, القصاع, المزة, النبك, جديدة, جرمانا, جورج خوري, قدسيا, قاسيون مول, دمر, السرايا, الكورنيش, مرمريتا, مشتى',ch:'دمشق, حلب, اللاذقية'}];
 $('#rg').innerHTML=RG.map((r,i)=>`<label class="f">${RGN[i]}: الفروع<textarea id="rb${i}" rows="3"></textarea></label><label class="f">${RGN[i]}: ترتيب المستودعات<input id="rc${i}"></label>`).join('');
 RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===5&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===5&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
-['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
+['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.ds!=null)$('#ds').checked=!!saved.ds;if(saved.er!=null)$('#er').checked=!!saved.er;if(saved.rv2===1){if(saved.lo!=null)$('#lo').checked=!!saved.lo}else{$('#lq').value=20;$('#lmin').value=8}if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
 function cfg(){
   const th={},dens={};
   document.querySelectorAll('[data-s]').forEach(i=>{if(i.value!=='')th[i.dataset.s]=num(i.value)});
   document.querySelectorAll('[data-c]').forEach(i=>{if(i.value!=='')dens[i.dataset.c]=num(i.value)});
-  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value};
+  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value,lo:$('#lo').checked,ds:$('#ds').checked,er:$('#er').checked,rv2:1};
   try{localStorage.setItem('cfg1',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -125,9 +128,10 @@ function readBook(wb){
   if(o.specs)o.spec=(o.specs=o.specs.sort((x,y)=>x.h.length-y.h.length))[0];
   return o;
 }
-const cb=s=>N(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s\d]+$/,'').replace(/\s+/g,'');
+const cb=s=>N(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[\s\d]+$/,'').replace(/\s+/g,'');
 const CT={1:'ابيض',2:'فضي مونس',3:'اسود',4:'عفني',5:'تركواز',6:'موف',7:'فوشيا',8:'زهري',9:'احمر',10:'كحلي',11:'حديدي',12:'بترولي',13:'اخضر',14:'ازرق',15:'فضي',16:'سكري',17:'بني',18:'بني شوكو',19:'احمر',20:'اخضر',22:'ريشي',24:'اصفر',32:'ازرق وسط',33:'ازرق غامق',42:'موكا',43:'بيج',44:'سومو',45:'خمري',46:'ترابي',47:'عسلي',48:'برتقالي',51:'كيوي',52:'زيتي',53:'رمادي',54:'جينز',58:'اكوا',59:'كحلي كاشف',66:'ازرق كاشف',70:'مينت غامق'};
 const CTB=new Map(Object.entries(CT).map(([d,n])=>[+d,cb(n)])),CTN=new Set(CTB.values());
+const splitGlued=t=>{if(!t||CTN.has(t))return[t];const n=t.length,dp=Array(n+1).fill(null);dp[0]=[];const nm=[...CTN].filter(x=>x.length>=2).sort((a,b)=>b.length-a.length);for(let i=0;i<n;i++){if(!dp[i])continue;for(const x of nm){if(t.startsWith(x,i)&&!dp[i+x.length])dp[i+x.length]=dp[i].concat(x)}}return dp[n]&&dp[n].length>=2?dp[n]:[t]};
 const tblAlt=(k,valid)=>{const m=String(k||'').match(/(\d{1,3})\s*$/),nm=m?CTB.get(+m[1]):null;if(!nm)return null;if(valid.has(nm))return nm;let best=null;valid.forEach(v=>{if(v&&nm.includes(v)&&!CTN.has(v)&&(!best||v.length>best.length))best=v});return best};
 const mk=s=>N(s).toLowerCase().replace(/\s+/g,'');
 const sz=s=>{const n=N(s).split(/[*\-–—+,،/\\ ]+/).filter(Boolean).length;return n>=2?n:0};
@@ -141,7 +145,7 @@ function compute(B,c){
   const dg=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,''),OFP=lst(c.ofr).map(dg).filter(Boolean),isOff=nm=>{const t=dg(nm);return OFP.some(q=>t.includes(q))};
   for(const S of B.specs){
     const sh=S.h,sI=k=>sh.indexOf(k),ic=sI('الرمز'),is=sI('القياسات'),ik=sh.findIndex(x=>x==='الألوان'||x==='الالوان'),ia=sI('الصنف'),ig=sI('زمرة'),inm=sI('اسم ورمز المادة'),ifb=sI('نوع القماش'),icl=sI('الفئة'),iss=sI('الموسم');
-    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm]))&&catOK((ig>=0?N(r[ig]):'')+' '+(ia>=0?N(r[ia]):'')),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}/.test(v))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(cb).filter(Boolean):[])})});
+    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm]))&&catOK((ig>=0?N(r[ig]):'')+' '+(ia>=0?N(r[ia]):'')),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}/.test(v))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(cb).filter(Boolean).flatMap(splitGlued):[])})});
   }
   noSeason=![...spec.values()].some(v=>v.ssn);
   spec.forEach(v=>{v.cat=c.ck==='cat'?v.cat0:v.grp});
@@ -185,7 +189,7 @@ function compute(B,c){
   const byC=new Map();G.forEach(g=>{(byC.get(g.c)||byC.set(g.c,[]).get(g.c)).push(g)});
   // ألوان مخالفة بالمستودعات + مجموع رصيد كل باركود
   const al=[],tot=new Map(),bad=g=>{const sp=spec.get(g.c);return !!(sp&&sp.cols.size&&g.k&&!sp.cols.has(cb(g.k))&&!tblAlt(g.k,sp.cols))};
-  for(const g of G.values()){if(!WHS.has(g.b)||g.bal<=0)continue;if(bad(g)){al.push({c:g.c,k:g.k,q:g.bal,w:g.b,sp:spec.get(g.c)});continue}tot.set(g.c,(tot.get(g.c)||0)+g.bal)}
+  for(const g of G.values()){if(!WHS.has(g.b)||g.bal<=0)continue;if(bad(g)){al.push({c:g.c,k:g.k,q:g.bal,w:g.b,sp:spec.get(g.c),note:'لون مخالف للمواصفات'});continue}tot.set(g.c,(tot.get(g.c)||0)+g.bal)}
   // باركودات قليلة من مواسم قديمة: تُعامل كلون واحد
   const LOW=new Set();tot.forEach((q,cd)=>{const sp=spec.get(cd),y=sp?seasonY(sp.ssn):null;if(y!=null&&y<=c.osy&&q<c.olq)LOW.add(cd)});
   const BQ=c.bq==null?50:c.bq,LQ=c.lq==null?12:c.lq,red=new Set(),unkQ=new Map(),MN=c.mn==null?0.5:c.mn,RS=c.rs==null?5:c.rs;
@@ -193,6 +197,7 @@ function compute(B,c){
   G0.forEach(g=>{if(!WHS.has(g.b)||g.bal<=0)return;const sp0=spec.get(g.c);if(!sp0)return;const t=N(g.k),bs=cb(g.k);
     if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!tblAlt(g.k,sp0.cols)))unkQ.set(g.c,(unkQ.get(g.c)||0)+g.bal)});
   if(BQ>0)unkQ.forEach((q,cd)=>{if(q>=BQ){red.add(cd);LOW.add(cd)}});
+  if(red.size)G0.forEach(g=>{if(!red.has(g.c)||!WHS.has(g.b)||g.bal<=0)return;const sp0=spec.get(g.c);if(!sp0)return;const t=N(g.k),bs=cb(g.k);if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!tblAlt(g.k,sp0.cols)))al.push({c:g.c,k:t===''?'(فارغ)':g.k,q:g.bal,w:g.b,sp:sp0,note:'جُمّع الباركود بـ«كل الألوان» (ألوان غير معروفة ≥ '+BQ+' قطعة)'})});
   const S=new Map(),cur=new Map();
   for(const g of G.values()){
     if(WHS.has(g.b)){if(g.bal<=0||bad(g))continue;const k=g.b+'|'+g.c+'|'+(LOW.has(g.c)?ALLC:g.k);S.set(k,(S.get(k)||0)+g.bal);continue}
@@ -200,9 +205,9 @@ function compute(B,c){
   }
   const cbIdx=new Map();S.forEach((v,key)=>{const q=key.split('|'),ck=q[1]+'|'+cb(q[2]);if(!cbIdx.has(ck))cbIdx.set(ck,q[2])});
   const COMP=new Map();(c.mg||[]).forEach(t=>{const cs=String(t||'').split(/[\s,،;]+/).map(N).filter(x=>spec.has(x));cs.forEach(x=>COMP.set(x,cs.filter(y=>y!==x)))});
-  const LMIN=c.lmin>0?c.lmin:4,LMAX=c.lmax>=LMIN?c.lmax:Math.max(LMIN,10),bigIdx=new Set(lst(c.bl==null?'ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة':c.bl).map(fcIdx).filter(i=>i>=0)),bigB=b=>{const i=colOf(b);return i>=0&&bigIdx.has(i)};
-  const S0=new Map(S),lp=new Map(),isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;return LQ>0&&q>0&&q<=LQ&&!(spec.get(cd)||{}).off};
-  const plan=Q=>{Q=Math.floor(Q);if(Q<LMIN)return[];if(Q<=LMAX)return[Q];const n=Math.ceil(Q/LMAX),b=Math.floor(Q/n),r=Q-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))};
+  const LMIN=c.lmin>0?c.lmin:4,LMAX=c.lmax>=LMIN?c.lmax:Math.max(LMIN,10),bigIdx=new Set(lst(c.bl==null?'ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة':c.bl).map(fcIdx).filter(i=>i>=0).concat([...cumM.keys()])),bigB=b=>{const i=colOf(b);return i>=0&&bigIdx.has(i)};
+  const S0=new Map(S),lp=new Map(),isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;return LQ>0&&q>0&&q<=LQ&&(c.lo||!(spec.get(cd)||{}).off)};
+  const plan=Q=>{Q=Math.floor(Q);if(Q<LMIN)return[];if(Q<=LMAX)return[Q];const n=Math.max(1,Math.min(Math.ceil(Q/LMAX),Math.floor(Q/LMIN))),b=Math.floor(Q/n),r=Q-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))};
   const GG=new Map();
   for(const g of G.values()){if(WHS.has(g.b))continue;
     if(LOW.has(g.c)){const key=g.c+'|'+g.b+'|'+ALLC;let a=GG.get(key);if(!a)GG.set(key,a={c:g.c,b:g.b,k:ALLC,bal:0,sales:0,row:g.row});a.bal+=g.bal;a.sales+=g.sales}
@@ -236,7 +241,7 @@ function compute(B,c){
   for(const g of cand){
     if(g.reg<0){rev.push({...g,why:'فرع غير مصنّف بأي منطقة (راجع الإعدادات)'});continue}
     if(retBlock(g.b,g.c)){g.st='مرتجع: لا تعويض آلي';skip.push(g);continue}
-    if(!special.has(g.b)&&!g.bas&&!g.off&&!g.nt&&!g.cm&&g.sales<g.size&&g.bal>=c.allow*g.size){g.st='رصيد قائم: لا تعويض';skip.push(g);continue}
+    if(c.er&&!special.has(g.b)&&!g.bas&&!g.off&&!g.nt&&!g.cm&&g.sales<g.size&&g.bal>=c.allow*g.size){g.st='رصيد قائم: لا تعويض';skip.push(g);continue}
     need.push(g);
   }
   // التوزيع: الأساسيات أولاً (الأسود/الأبيض ثم الفرع الكبير) ثم حسب المبيعات
@@ -306,15 +311,15 @@ function render(){
   $('#t-c').innerHTML=tb(['الرمز','الفرع','اللون','مبيعات','رصيد','السبب'],r.skip.slice(0,L).map(g=>`<tr><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.st}</td></tr>`))+more(r.skip);
   const wl=[...WADJ()].filter(e=>e[1]!==0).sort((a,b)=>a[1]-b[1]);
   $('#t-d').innerHTML=tb(['المستودع','الرمز','اللون','المتبقي (قطع)'],wl.slice(0,L).map(e=>{const p=e[0].split('|');return `<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td>${esc(p[2]||'')}</td><td class="${e[1]<0?'bad':''}">${e[1]}</td></tr>`}))+more(wl);
-  $('#t-e').innerHTML=tb(['الرمز','المادة','ألوان المواصفات','اللون الغلط','الكمية','مستودع النواقص'],r.al.slice(0,L).map(a=>`<tr><td>${esc(a.c)}</td><td>${esc(a.sp.nmv)}</td><td>${esc(a.sp.colr)}</td><td class="warn">${esc(a.k)}</td><td>${a.q}</td><td>${esc(a.w)}</td></tr>`))+more(r.al);
+  $('#t-e').innerHTML=tb(['الرمز','المادة','ألوان المواصفات','اللون الغلط','الكمية','مستودع النواقص','ملاحظة'],r.al.slice(0,L).map(a=>`<tr><td>${esc(a.c)}</td><td>${esc(a.sp.nmv)}</td><td>${esc(a.sp.colr)}</td><td class="warn">${esc(a.k)}</td><td>${a.q}</td><td>${esc(a.w)}</td><td>${esc(a.note||'')}</td></tr>`))+more(r.al);
 }
 function run(){
   if(!B)return;const c=cfg();
   try{R=compute(B,c)}catch(e){$('#msg').textContent='خطأ بالحساب: '+e.message;$('#msg').className='hint err';return}
   $('#res').hidden=false;render();
-  const m=[];if(R.al.length)m.push(R.al.length+' تنبيه لون مخالف بالمستودعات (تبويب تنبيهات)');if(R.noSeason)m.push('ما لقيت عمود «الموسم» بصفحة المعلومات');if(R.norm&&(R.norm.merged||R.norm.neg))m.push(R.norm.merged+' سطر لون انضم للون الأساسي، و'+R.norm.neg+' رصيد سالب سُوِّي');
+  const m=[];if(R.al.length)m.push(R.al.length+' تنبيه لون غير معروف بالمستودعات (تبويب تنبيهات)');if(R.noSeason)m.push('ما لقيت عمود «الموسم» بصفحة المعلومات');if(R.norm&&(R.norm.merged||R.norm.neg))m.push(R.norm.merged+' سطر لون انضم للون الأساسي، و'+R.norm.neg+' رصيد سالب سُوِّي');
   if(!B.area)m.push('ما لقيت ورقة المساحات');if(!B.ret)m.push('ما لقيت صفحة المرتجعات');
-  $('#msg').className='hint';$('#msg').textContent='تمت القراءة: '+[B.data&&'الحركة «'+B.data.n+'»',B.spec&&'المواصفات «'+B.spec.n+'»',B.area&&'المساحات «'+B.area.n+'»',B.ret&&'المرتجعات «'+B.ret.n+'»'].filter(Boolean).join(' • ')+(m.length?' — '+m.join(' • '):'');
+  $('#msg').className='hint';$('#msg').textContent='تمت القراءة: '+[B.data&&'الحركة «'+B.data.n+'»',B.spec&&'المواصفات «'+B.spec.n+'»',B.area&&'المساحات «'+B.area.n+'»',B.ret&&'المرتجعات «'+B.ret.n+'»','المستودعات: '+c.wh.split('\n').map(N).filter(Boolean).join('، ')].filter(Boolean).join(' • ')+(m.length?' — '+m.join(' • '):'');
 }
 $('#f').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -326,6 +331,7 @@ $('#f').addEventListener('change',e=>{
       const bi=B.data.h.indexOf('الفرع'),nms=new Set(B.data.a.slice(B.data.hi+1).map(r=>r?N(r[bi]):'').filter(Boolean));
       const cw=$('#wh').value.split('\n').map(N).filter(Boolean);
       if(!cw.some(x=>nms.has(x)))$('#wh').value=['مستودع ح','اللاذقية','حلب','دمشق'].filter(x=>nms.has(x)).join('\n');
+      {const cur=$('#wh').value.split('\n').map(N).filter(Boolean),add=[...nms].filter(x=>(['مستودع ح','اللاذقية','حلب','دمشق'].includes(x)||/^مستودع/.test(x))&&!cur.includes(x));if(add.length)$('#wh').value=cur.concat(add).join('\n')}
       EX.clear();for(const k in PE)delete PE[k];AD.length=0;fillDens();run();
     }catch(err){$('#msg').className='hint err';$('#msg').textContent='تعذّر قراءة الملف: '+err.message}
   };
@@ -404,6 +410,7 @@ function outBook(){
   add('ملخص',sum);
   XLSX.utils.book_append_sheet(wb,finalBuild(),'التعويض النهائي');
   for(const n of WB.SheetNames){
+    if(B.data&&n===B.data.n&&!$('#ds').checked)continue;
     let a=XLSX.utils.sheet_to_json(WB.Sheets[n],{header:1,raw:true,defval:null});
     if(B.data&&n===B.data.n){
       a=a.map(r=>r?r.slice():[]);let ci=B.data.h.indexOf('تعويض');
@@ -416,7 +423,7 @@ function outBook(){
   add('تحتاج مراجعة',[['الرمز','الفرع','اللون','مبيعات','رصيد','السبب']].concat(R.rev.map(g=>[g.c,g.b,g.k,g.sales,g.bal,g.why])));
   add('مستبعد',[['الرمز','الفرع','اللون','مبيعات','رصيد','السبب']].concat(R.skip.map(g=>[g.c,g.b,g.k,g.sales,g.bal,g.st])));
   add('المستودع المتبقي',[['المستودع','الرمز','اللون','المتبقي (قطع)']].concat([...WADJ()].filter(e=>e[1]>0).map(e=>e[0].split('|').concat(e[1]))));
-  add('تنبيهات',[['الرمز','اسم ورمز المادة','القياسات','ألوان المواصفات','الصنف','زمرة','نوع القماش','الفئة','الموسم','اللون الغلط','الكمية','مستودع النواقص']].concat(R.al.map(a=>[a.c,a.sp.nmv,a.sp.szr,a.sp.colr,a.sp.cat0,a.sp.grp,a.sp.fab,a.sp.cls,a.sp.ssn,a.k,a.q,a.w])));
+  add('تنبيهات',[['الرمز','اسم ورمز المادة','القياسات','ألوان المواصفات','الصنف','زمرة','نوع القماش','الفئة','الموسم','اللون الغلط','الكمية','مستودع النواقص','ملاحظة']].concat(R.al.map(a=>[a.c,a.sp.nmv,a.sp.szr,a.sp.colr,a.sp.cat0,a.sp.grp,a.sp.fab,a.sp.cls,a.sp.ssn,a.k,a.q,a.w,a.note||''])));
   return wb;
 }
 const CAP=window.Capacitor&&Capacitor.Plugins;
@@ -428,7 +435,7 @@ async function saveFile(n,d){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d]));a.download=n;a.click();
   }catch(e){if(!e||e.code!=='declined'){$('#msg').className='hint err';$('#msg').textContent='تعذّر الحفظ: '+(e&&(e.message||e.code||e))}}
 }
-$('#dl').onclick=()=>{if(!R)return;saveFile('نتيجة-التعويض.xlsx',XLSX.write(outBook(),{type:'array',bookType:'xlsx'}))};
+$('#dl').onclick=()=>{if(!R)return;saveFile('نتيجة-التعويض.xlsx',XLSX.write(outBook(),{type:'array',bookType:'xlsx',compression:true}))};
 </script>
 </body>
 </html>
