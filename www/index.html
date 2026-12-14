@@ -63,6 +63,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
     <label class="f">كمية قليلة (≤ قطع): تُجمّع وتروح للفروع الكبيرة<input id="lq" type="number" value="20"></label>
   </div>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="lo" checked style="width:auto"> العروض (1+1) تتبع قاعدة الكمية القليلة أيضاً (ما بينبعت أقل من الحد الأدنى للفرع)</label>
+  <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="oa" checked style="width:auto"> الباركود اللي رصيده بالمستودعات أقل من «حد الكمية القليلة» (فوق) يُعامل كلون واحد، لكل المواسم</label>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="er" style="width:auto"> استبعاد الفرع اللي باع أقل من ساري وعنده رصيد قائم (إذا مطفي: أي فرع وصلت مبيعاته للعتبة بيتعوّض)</label>
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ds" style="width:auto"> تضمين ورقة الحركة (الأرصدة والمبيعات) داخل ملف النتيجة (بيكبّر الملف كثير)</label>
   <label class="f" style="margin-top:10px">كلمة العروض داخل اسم المادة (مثال 1+1) — فاصلة بين أكثر من كلمة<input id="ofr" value="1+1"></label>
@@ -106,12 +107,12 @@ const RGN=['اللاذقية','حلب','دمشق'],RG=[
 {br:'ابو رمانة, صحنايا, افينيو, البلدية, القصاع, المزة, النبك, جديدة, جرمانا, جورج خوري, قدسيا, قاسيون مول, دمر, السرايا, الكورنيش, مرمريتا, مشتى',ch:'دمشق, حلب, اللاذقية'}];
 $('#rg').innerHTML=RG.map((r,i)=>`<label class="f">${RGN[i]}: الفروع<textarea id="rb${i}" rows="3"></textarea></label><label class="f">${RGN[i]}: ترتيب المستودعات<input id="rc${i}"></label>`).join('');
 RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===5&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===5&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
-['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.ds!=null)$('#ds').checked=!!saved.ds;if(saved.er!=null)$('#er').checked=!!saved.er;if(saved.rv2===1){if(saved.lo!=null)$('#lo').checked=!!saved.lo}else{$('#lq').value=20;$('#lmin').value=8}if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
+['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.ds!=null)$('#ds').checked=!!saved.ds;if(saved.er!=null)$('#er').checked=!!saved.er;if(saved.oa!=null)$('#oa').checked=!!saved.oa;if(saved.rv2===1){if(saved.lo!=null)$('#lo').checked=!!saved.lo}else{$('#lq').value=20;$('#lmin').value=8}if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
 function cfg(){
   const th={},dens={};
   document.querySelectorAll('[data-s]').forEach(i=>{if(i.value!=='')th[i.dataset.s]=num(i.value)});
   document.querySelectorAll('[data-c]').forEach(i=>{if(i.value!=='')dens[i.dataset.c]=num(i.value)});
-  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value,lo:$('#lo').checked,ds:$('#ds').checked,er:$('#er').checked,rv2:1};
+  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value,lo:$('#lo').checked,ds:$('#ds').checked,er:$('#er').checked,oa:$('#oa').checked,rv2:1};
   try{localStorage.setItem('cfg1',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -188,19 +189,20 @@ function compute(B,c){
   });
   const byC=new Map();G.forEach(g=>{(byC.get(g.c)||byC.set(g.c,[]).get(g.c)).push(g)});
   // ألوان مخالفة بالمستودعات + مجموع رصيد كل باركود
-  const al=[],tot=new Map(),bad=g=>{const sp=spec.get(g.c);return !!(sp&&sp.cols.size&&g.k&&!sp.cols.has(cb(g.k))&&!tblAlt(g.k,sp.cols))};
-  for(const g of G.values()){if(!WHS.has(g.b)||g.bal<=0)continue;if(bad(g)){al.push({c:g.c,k:g.k,q:g.bal,w:g.b,sp:spec.get(g.c),note:'لون مخالف للمواصفات'});continue}tot.set(g.c,(tot.get(g.c)||0)+g.bal)}
+  const al=[],yel=new Set(),stk=new Map(),tot=new Map(),bad=g=>{const sp=spec.get(g.c);return !!(sp&&sp.cols.size&&g.k&&!sp.cols.has(cb(g.k))&&!tblAlt(g.k,sp.cols))};
+  for(const g of G.values()){if(!WHS.has(g.b)||g.bal<=0)continue;stk.set(g.c,(stk.get(g.c)||0)+g.bal);if(bad(g)){al.push({c:g.c,k:g.k,q:g.bal,w:g.b,sp:spec.get(g.c),note:'لون مخالف للمواصفات'});continue}tot.set(g.c,(tot.get(g.c)||0)+g.bal)}
   // باركودات قليلة من مواسم قديمة: تُعامل كلون واحد
-  const LOW=new Set();tot.forEach((q,cd)=>{const sp=spec.get(cd),y=sp?seasonY(sp.ssn):null;if(y!=null&&y<=c.osy&&q<c.olq)LOW.add(cd)});
+  const LOW=new Set();tot.forEach((q,cd)=>{const sp=spec.get(cd),y=sp?seasonY(sp.ssn):null;if(y!=null&&y<=c.osy&&q<c.olq)LOW.add(cd)});if(c.oa)stk.forEach((q,cd)=>{if(q<c.olq)LOW.add(cd)});
   const BQ=c.bq==null?50:c.bq,LQ=c.lq==null?12:c.lq,red=new Set(),unkQ=new Map(),MN=c.mn==null?0.5:c.mn,RS=c.rs==null?5:c.rs;
   spec.forEach((v,cd)=>{if(v.cols.size===1)LOW.add(cd)});
   G0.forEach(g=>{if(!WHS.has(g.b)||g.bal<=0)return;const sp0=spec.get(g.c);if(!sp0)return;const t=N(g.k),bs=cb(g.k);
     if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!tblAlt(g.k,sp0.cols)))unkQ.set(g.c,(unkQ.get(g.c)||0)+g.bal)});
-  if(BQ>0)unkQ.forEach((q,cd)=>{if(q>=BQ){red.add(cd);LOW.add(cd)}});
+  if(BQ>0)unkQ.forEach((q,cd)=>{if(q>=BQ&&!(c.oa&&(stk.get(cd)||0)<c.olq)){red.add(cd);LOW.add(cd)}});
   if(red.size)G0.forEach(g=>{if(!red.has(g.c)||!WHS.has(g.b)||g.bal<=0)return;const sp0=spec.get(g.c);if(!sp0)return;const t=N(g.k),bs=cb(g.k);if(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!tblAlt(g.k,sp0.cols)))al.push({c:g.c,k:t===''?'(فارغ)':g.k,q:g.bal,w:g.b,sp:sp0,note:'جُمّع الباركود بـ«كل الألوان» (ألوان غير معروفة ≥ '+BQ+' قطعة)'})});
+  al.forEach(a=>{if(a.note==='لون مخالف للمواصفات'&&LOW.has(a.c)){a.note='لون مختلف عن المواصفات: الباركود اتعامل كلون واحد وانحسب وتعوّض (تنبيه أصفر)';yel.add(a.c)}});
   const S=new Map(),cur=new Map();
   for(const g of G.values()){
-    if(WHS.has(g.b)){if(g.bal<=0||bad(g))continue;const k=g.b+'|'+g.c+'|'+(LOW.has(g.c)?ALLC:g.k);S.set(k,(S.get(k)||0)+g.bal);continue}
+    if(WHS.has(g.b)){if(g.bal<=0||(bad(g)&&!LOW.has(g.c)))continue;const k=g.b+'|'+g.c+'|'+(LOW.has(g.c)?ALLC:g.k);S.set(k,(S.get(k)||0)+g.bal);continue}
     const sp=spec.get(g.c);if(sp&&sp.size&&g.bal>0){const kk=g.b+'|'+sp.cat;cur.set(kk,(cur.get(kk)||0)+g.bal/sp.size)}
   }
   const cbIdx=new Map();S.forEach((v,key)=>{const q=key.split('|'),ck=q[1]+'|'+cb(q[2]);if(!cbIdx.has(ck))cbIdx.set(ck,q[2])});
@@ -290,7 +292,7 @@ function compute(B,c){
   [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(spec.get(q[1]).off||c.zr||isLow(q[0],q[1],q[2]))spread(q[0],q[1],q[2])});
   const critM=new Map();cand.forEach(g=>{if(!(g.sales>=1&&g.bal<MN*g.size))return;const e=critM.get(g.b)||critM.set(g.b,{b:g.b,n:0,sales:0,unmet:0,codes:[]}).get(g.b);e.n++;e.sales+=g.sales;if(!g.sv){e.unmet++;e.codes.push(g.c+' '+g.k)}});
   const crit=[...critM.values()].sort((a,b)=>b.unmet-a.unmet||b.n-a.n||b.sales-a.sales);
-  return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,crit,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
+  return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,yel,crit,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
     full:out.filter(g=>g.st==='كامل').length,part:out.filter(g=>g.st==='جزئي').length,none:out.filter(g=>!g.pieces).length,
     left:[...S].reduce((x,e)=>x+Math.max(e[1],0),0)};
 }
@@ -306,7 +308,7 @@ function render(){
   $('#kp').innerHTML=[['إجمالي التعويض (قطع)',o.reduce((x,g)=>x+g.pieces,0)],['عدد الساريات',o.reduce((x,g)=>x+g.give,0)],['حالات التعويض',o.filter(g=>g.pieces>0).length],['تحتاج مراجعة',r.rev.length],['مستبعد',r.skip.length],['تنبيهات',r.al.length],['المتبقي بالمستودع (قطع)',r.left+r.out.reduce((x,g)=>x+g.pieces,0)-o.reduce((x,g)=>x+g.pieces,0)]].map(k=>`<div><b>${k[1]}</b>${k[0]}</div>`).join('');
   $('#crit').innerHTML=r.crit&&r.crit.length?'<div class="card" style="border-color:#d99"><b>فروع حرجة (رصيدها تحت الحد الأدنى وعليها مبيعات)</b>'+r.crit.slice(0,6).map(e=>`<div style="margin-top:6px">${esc(e.b.replace('فرع ',''))}: ${e.n} صنف حرج${e.unmet?` — <span style="color:var(--bad)">${e.unmet} بلا تعويض</span>`:''}</div>`).join('')+'</div>':'';
   const cl=g=>g.st==='كامل'?'ok':g.st==='جزئي'||g.ad||g.st==='معدّل يدوياً'?'warn':'bad';
-  $('#t-a').innerHTML=tb(['','الرمز','الفرع','اللون','الموسم','مبيعات','رصيد','ساريات','تعويض (قطع)','الحالة'],vis.slice(0,L).map(g=>`<tr class="${EX.has(idOf(g))?'dl':''}" ${R.red&&R.red.has(g.c)?'style="background:#fbd5d5"':''}><td><button class="x" ${EX.has(idOf(g))?'data-un':'data-id'}="${esc(idOf(g))}">${EX.has(idOf(g))?'↩':'✕'}</button></td><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${esc(ssnOf(g))}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.give}/${g.n}</td><td><input type="number" min="0" data-pe="${esc(idOf(g))}" value="${g.pieces}"></td><td class="${cl(g)}">${g.st}</td></tr>`))+more(vis)+(EX.size?`<p style="padding:8px"><button class="x" id="un">استرجاع المحذوف (${EX.size})</button></p>`:'');
+  $('#t-a').innerHTML=tb(['','الرمز','الفرع','اللون','الموسم','مبيعات','رصيد','ساريات','تعويض (قطع)','الحالة'],vis.slice(0,L).map(g=>`<tr class="${EX.has(idOf(g))?'dl':''}" ${R.red&&R.red.has(g.c)?'style="background:#fbd5d5"':(R.yel&&R.yel.has(g.c)?'style="background:#fff3a8"':'')}><td><button class="x" ${EX.has(idOf(g))?'data-un':'data-id'}="${esc(idOf(g))}">${EX.has(idOf(g))?'↩':'✕'}</button></td><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${esc(ssnOf(g))}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.give}/${g.n}</td><td><input type="number" min="0" data-pe="${esc(idOf(g))}" value="${g.pieces}"></td><td class="${cl(g)}">${g.st}</td></tr>`))+more(vis)+(EX.size?`<p style="padding:8px"><button class="x" id="un">استرجاع المحذوف (${EX.size})</button></p>`:'');
   $('#t-b').innerHTML=tb(['الرمز','الفرع','اللون','مبيعات','رصيد','السبب'],r.rev.slice(0,L).map(g=>`<tr><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${g.sales}</td><td>${g.bal}</td><td class="warn">${g.why}</td></tr>`))+more(r.rev);
   $('#t-c').innerHTML=tb(['الرمز','الفرع','اللون','مبيعات','رصيد','السبب'],r.skip.slice(0,L).map(g=>`<tr><td>${esc(g.c)}</td><td>${esc(g.b)}</td><td>${esc(g.k)}</td><td>${g.sales}</td><td>${g.bal}</td><td>${g.st}</td></tr>`))+more(r.skip);
   const wl=[...WADJ()].filter(e=>e[1]!==0).sort((a,b)=>a[1]-b[1]);
@@ -366,7 +368,7 @@ function finalBuild(){
   const ck=g=>R.LOW.has(g.c)?ALLC:g.k,codes=new Map();
   const cell=(c,k)=>{let a=codes.get(c);if(!a)codes.set(c,a=new Map());let x=a.get(k);if(!x)a.set(k,x={k,wb:{},sal:0,rep:{}});return x};
   for(const g of R.G.values()){
-    if(WH.has(g.b)){const bd=R.bad(g);if(!(bd&&R.LOW.has(g.c))){const x=cell(g.c,ck(g));x.wb[g.b]=(x.wb[g.b]||0)+g.bal}continue}
+    if(WH.has(g.b)){const bd=R.bad(g);if(!(bd&&!R.LOW.has(g.c))){const x=cell(g.c,ck(g));x.wb[g.b]=(x.wb[g.b]||0)+g.bal}continue}
     if(g.sales)cell(g.c,ck(g)).sal+=g.sales;
   }
   o.forEach(g=>{const x=cell(g.c,g.k),j=bj(g.b),w=g.src||'';x.rep[w]=x.rep[w]||{};x.rep[w][j]=(x.rep[w][j]||0)+g.pieces});
@@ -380,7 +382,7 @@ function finalBuild(){
       Object.keys(by).sort((a,b)=>wi(a)-wi(b)).forEach(tw=>rows.push({c,x,tw,rp:by[tw]}));
     });
   });
-  const ws={},E=XLSX.utils.encode_cell,sc=2+nw,s0=3+nw,tc=10+nw,b0=11+nw,nc=b0+cols.length,RED={patternType:'solid',fgColor:{rgb:'FFFF0000'},bgColor:{indexed:64}};
+  const ws={},E=XLSX.utils.encode_cell,sc=2+nw,s0=3+nw,tc=10+nw,b0=11+nw,nc=b0+cols.length,RED={patternType:'solid',fgColor:{rgb:'FFFF0000'},bgColor:{indexed:64}},YEL={patternType:'solid',fgColor:{rgb:'FFFFFF00'},bgColor:{indexed:64}};
   const put=(r,c,v)=>{if(v==null||v==='')return;ws[E({r:r-1,c})]=typeof v==='number'?{t:'n',v}:{t:'s',v:String(v)}};
   const heads=['الرمز','اللون'].concat(wn,['المبيعات','اسم ورمز المادة','القياسات','الالوان','الصنف','زمرة','نوع القماش','الفئة','مجموع التعويض'],cols.map(b=>String(b).trim()));
   heads.forEach((h,i)=>put(1,i,h));
@@ -393,7 +395,7 @@ function finalBuild(){
     [sp.nmv,sp.szr,sp.colr,sp.cat0,sp.grp,sp.fab,sp.cls].forEach((v,k)=>put(r,s0+k,v));
     let t=0;cols.forEach((b,j)=>{const v=q.rp[j];if(v){put(r,b0+j,v);t+=v}});
     ws[E({r:r-1,c:tc})]={t:'n',f:'SUM('+colL(b0)+r+':'+colL(nc-1)+r+')',v:t};
-    if(R.red&&R.red.has(String(q.c)))for(let cc=0;cc<nc;cc++){const a=E({r:r-1,c:cc});const x=ws[a]||(ws[a]={t:'s',v:''});x.s={fill:RED}}
+    if(R.red&&R.red.has(String(q.c)))for(let cc=0;cc<nc;cc++){const a=E({r:r-1,c:cc});const x=ws[a]||(ws[a]={t:'s',v:''});x.s={fill:RED}}else if(R.yel&&R.yel.has(String(q.c)))for(let cc=0;cc<nc;cc++){const a=E({r:r-1,c:cc});const x=ws[a]||(ws[a]={t:'s',v:''});x.s={fill:YEL}}
   });
   // سطر المجاميع (SUM لكل الأعمدة، متل ملفك)
   put(2,0,'الرمز');put(2,1,'اللون');
