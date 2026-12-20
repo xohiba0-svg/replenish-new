@@ -2,6 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a3e12">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حساب تعويض الساريات</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -482,6 +487,9 @@ async function saveFile(n,d){
   }catch(e){if(!e||e.code!=='declined'){$('#msg').className='hint err';$('#msg').textContent='تعذّر الحفظ: '+(e&&(e.message||e.code||e))}}
 }
 $('#dl').onclick=()=>{if(!R)return;saveFile('نتيجة-التعويض.xlsx',XLSX.write(outBook(),{type:'array',bookType:'xlsx',compression:true}))};
+
+// تثبيت كتطبيق (PWA): بيشتغل بس على الرابط المنشور، مو داخل الـAPK ولا ملف محلي
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
