@@ -412,7 +412,7 @@ function finalBuild(){
   });
   const ws={},E=XLSX.utils.encode_cell,sc=2+nw,s0=3+nw,tc=10+nw,b0=11+nw,nc=b0+cols.length,RED={patternType:'solid',fgColor:{rgb:'FFFF0000'},bgColor:{indexed:64}},YEL={patternType:'solid',fgColor:{rgb:'FFFFFF00'},bgColor:{indexed:64}};
   const put=(r,c,v)=>{if(v==null||v==='')return;ws[E({r:r-1,c})]=typeof v==='number'?{t:'n',v}:{t:'s',v:String(v)}};
-  const heads=['الرمز','اللون'].concat(wn,['المبيعات','اسم ورمز المادة','القياسات','الالوان','الصنف','زمرة','نوع القماش','الفئة','مجموع التعويض'],cols.map(b=>String(b).trim()));
+  const heads=['الرمز','اللون'].concat(wn,['المبيعات','اسم ورمز المادة','القياسات','الالوان','الصنف','زمرة','الموسم','الفئة','مجموع التعويض'],cols.map(b=>String(b).trim()));
   heads.forEach((h,i)=>put(1,i,h));
   const last=rows.length+2,colL=c=>XLSX.utils.encode_col?XLSX.utils.encode_col(c):String.fromCharCode(65+c);
   rows.forEach((q,i)=>{
@@ -420,7 +420,7 @@ function finalBuild(){
     put(r,0,isNaN(+q.c)?q.c:+q.c);put(r,1,q.x.k||'غير معروف');
     if(q.tw)put(r,2+wn.indexOf(q.tw),q.x.wb[q.tw]);
     put(r,sc,q.x.sal);
-    [sp.nmv,sp.szr,sp.colr,sp.cat0,sp.grp,sp.fab,sp.cls].forEach((v,k)=>put(r,s0+k,v));
+    [sp.nmv,sp.szr,sp.colr,sp.cat0,sp.grp,sp.ssn,sp.cls].forEach((v,k)=>put(r,s0+k,v));
     let t=0;cols.forEach((b,j)=>{const v=q.rp[j];if(v){put(r,b0+j,v);t+=v}});
     ws[E({r:r-1,c:tc})]={t:'n',f:'SUM('+colL(b0)+r+':'+colL(nc-1)+r+')',v:t};
     if(R.red&&R.red.has(String(q.c)))for(let cc=0;cc<nc;cc++){const a=E({r:r-1,c:cc});const x=ws[a]||(ws[a]={t:'s',v:''});x.s={fill:RED}}else if(R.yel&&R.yel.has(String(q.c)))for(let cc=0;cc<nc;cc++){const a=E({r:r-1,c:cc});const x=ws[a]||(ws[a]={t:'s',v:''});x.s={fill:YEL}}
