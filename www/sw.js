@@ -1,6 +1,6 @@
 // service worker: الشبكة أولاً، وإذا ما في إنترنت بيشتغل من الكاش
-const CACHE = 'replenish-v1';
-const FILES = ['./', 'index.html', 'xlsx.full.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'replenish-v2';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
