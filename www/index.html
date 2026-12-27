@@ -66,7 +66,7 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
     <label class="f">مستودع بديل أخير للكل<input id="lw" value="حلب"></label>
     <label class="f">الفرع الكبير: ضمن أعلى (%) مبيعات بمنطقته<input id="bgp" type="number" min="1" max="100" value="30"></label>
     <label class="f">الفرع الكبير: المساحة ≥ المتوسط ×<input id="bga" type="number" min="0" step="any" value="1"></label>
-    <label class="f">ألوان الأساسيات ذات الأولوية<input id="bwc" value="اسود, ابيض"></label>
+    <label class="f">ألوان الأساسيات ذات الأولوية<input id="bwc" value="اسود, ابيض, سكري"></label>
     <label class="f">آخر موسم قديم (سنة البداية، مثلاً 25)<input id="osy" type="number" value="25"></label>
     <label class="f">حد الكمية القليلة (قطع)<input id="olq" type="number" value="25"></label>
     <label class="f">كمية كبيرة بدون لون: من كم قطعة؟<input id="bq" type="number" value="50"></label>
@@ -76,7 +76,11 @@ tr.dl td{opacity:.45;text-decoration:line-through}td input[type=number]{width:62
   <label class="f" style="margin-top:10px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="oa" checked style="width:auto"> الباركود اللي رصيده بالمستودعات أقل من «حد الكمية القليلة» (فوق) يُعامل كلون واحد، لكل المواسم</label>
   <div class="hint" style="margin-top:14px"><b>مسارات التوريد: بيزك أ / باقي الفئات</b></div>
   <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="pa" checked style="width:auto"> تفعيل المسارين: بيزك أ توريد تلقائي ومستمر (بغض النظر عن المرتجعات وأي عجز حتى للفرع الصغير)، وباقي الفئات بدون توريد تلقائي</label>
-  <label class="f">بيزك أ: نسبة الزيادة (%) على المباع للفروع الكبيرة (ستار، أورانج...)<input id="bau" type="number" min="0" step="any" value="20"></label>
+  <label class="f">بيزك أ — الفروع الكبيرة ونسبة الزيادة على المباع: سطر لكل فرع بهالشكل «ستار مول: 20». الزيادة بتنطبق فقط على «ألوان الأساسيات ذات الأولوية» (اسود، ابيض، سكري...). الفروع العادية بتلتزم بجدول العتبات<textarea id="bul" rows="3">ستار مول: 20
+اورانج مول: 20</textarea></label>
+  <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="nps" checked style="width:auto"> بيزك أ والجينز: ممنوع التعويض بالقطعة، سيريات كاملة فقط</label>
+  <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="jn" checked style="width:auto"> الجينز: سيريات فقط وبشرط نقص فعلي (رصيد الفرع أقل من «الرصيد القائم المسموح»)، ولا تعويض لفرع عنده مرتجع</label>
+  <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="fz" checked style="width:auto"> مطابقة مرنة للألوان (بتتجاوز الاختلاف الإملائي والرموز، حرف واحد بالأسماء 4 حروف وأكثر)</label>
   <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ot" style="width:auto"> تفعيل التوريد التلقائي لباقي الفئات (بيزك بي، إم، المقلم)</label>
   <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="oe" checked style="width:auto"> العروض (1+1) مستثناة من إلغاء باقي الفئات (إلها قاعدتها الخاصة)</label>
   <label class="f" style="margin-top:6px;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="oi" checked style="width:auto"> العروض (1+1) للفروع الأهم بس (قائمة «الفروع الأهم» تحت + التراكمي). فرع موقوف بدو عروض؟ ضيفه لهالقائمة</label>
@@ -153,12 +157,12 @@ const RGN=['اللاذقية','حلب','دمشق'],RG=[
 {br:'ابو رمانة, صحنايا, افينيو, البلدية, القصاع, المزة, النبك, جديدة, جرمانا, جورج خوري, قدسيا, قاسيون مول, دمر, السرايا, الكورنيش, مرمريتا, مشتى',ch:'دمشق, حلب, اللاذقية'}];
 $('#rg').innerHTML=RG.map((r,i)=>`<label class="f">${RGN[i]}: الفروع<textarea id="rb${i}" rows="3"></textarea></label><label class="f">${RGN[i]}: ترتيب المستودعات<input id="rc${i}"></label>`).join('');
 RG.forEach((r,i)=>{$('#rb'+i).value=saved.rv===5&&saved.rb&&saved.rb[i]!=null?saved.rb[i]:r.br;$('#rc'+i).value=saved.rv===5&&saved.rc&&saved.rc[i]!=null?saved.rc[i]:r.ch});
-['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.ds!=null)$('#ds').checked=!!saved.ds;if(saved.er!=null)$('#er').checked=!!saved.er;if(saved.oa!=null)$('#oa').checked=!!saved.oa;['orl','fx','pa','ot','oe','oi'].forEach(k=>{if(saved[k]!=null)$('#'+k).checked=!!saved[k]});['xb','stb','onb'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.bau!=null&&saved.bau!=='')$('#bau').value=saved.bau;if(saved.rv4===1&&saved.stm)$('#stm').value=saved.stm;['ox','fs1','fs2','cs','al','omx','uq'].forEach(k=>{if(saved[k]!=null&&saved[k]!=='')$('#'+k).value=saved[k]});if(saved.rv3===1&&saved.omn>0)$('#omn').value=saved.omn;if(saved.rv2===1){if(saved.lo!=null)$('#lo').checked=!!saved.lo}else{$('#lq').value=20;$('#lmin').value=8}if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
+['bgp','bga','bsc','bwc','osy','olq','ofr','bq','lq','mn','rs','lmin','lmax','bl','oc','cum'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv===5&&saved.lw!=null)$('#lw').value=saved.lw;[0,1,2,3].forEach(i=>{if(saved.mg&&saved.mg[i]!=null)$('#mg'+i).value=saved.mg[i]});if(saved.ds!=null)$('#ds').checked=!!saved.ds;if(saved.er!=null)$('#er').checked=!!saved.er;if(saved.oa!=null)$('#oa').checked=!!saved.oa;['orl','fx','pa','ot','oe','oi','nps','jn','fz'].forEach(k=>{if(saved[k]!=null)$('#'+k).checked=!!saved[k]});['xb','stb','onb','bul'].forEach(k=>{if(saved[k]!=null)$('#'+k).value=saved[k]});if(saved.rv4===1&&saved.stm)$('#stm').value=saved.stm;['ox','fs1','fs2','cs','al','omx','uq'].forEach(k=>{if(saved[k]!=null&&saved[k]!=='')$('#'+k).value=saved[k]});if(saved.rv3===1&&saved.omn>0)$('#omn').value=saved.omn;if(saved.rv2===1){if(saved.lo!=null)$('#lo').checked=!!saved.lo}else{$('#lq').value=20;$('#lmin').value=8}if(saved.rv===5&&saved.zr!=null)$('#zr').checked=!!saved.zr;
 function cfg(){
   const th={},dens={};
   document.querySelectorAll('[data-s]').forEach(i=>{if(i.value!=='')th[i.dataset.s]=num(i.value)});
   document.querySelectorAll('[data-c]').forEach(i=>{if(i.value!=='')dens[i.dataset.c]=num(i.value)});
-  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value,lo:$('#lo').checked,ds:$('#ds').checked,er:$('#er').checked,oa:$('#oa').checked,orl:$('#orl').checked,omn:$('#omn').value===''?0:num($('#omn').value),ox:num($('#ox').value),fx:$('#fx').checked,fs1:num($('#fs1').value),fs2:num($('#fs2').value),cs:$('#cs').value,al:$('#al').value,pa:$('#pa').checked,oi:$('#oi').checked,rv4:1,bau:num($('#bau').value),ot:$('#ot').checked,oe:$('#oe').checked,xb:$('#xb').value,stb:$('#stb').value,onb:$('#onb').value,stm:$('#stm').value,omx:num($('#omx').value),uq:num($('#uq').value),rv3:1,rv2:1};
+  const c={rv:5,wh:$('#wh').value,mode:$('#mode').value,allow:num($('#allow').value),th,dens,sp:$('#sp').value,rtx:$('#rtx').value,ck:$('#ck').value,rb:[0,1,2].map(i=>$('#rb'+i).value),rc:[0,1,2].map(i=>$('#rc'+i).value),lw:$('#lw').value,bgp:num($('#bgp').value),bga:num($('#bga').value),bsc:$('#bsc').value,bwc:$('#bwc').value,osy:num($('#osy').value),olq:num($('#olq').value),ofr:$('#ofr').value,zr:$('#zr').checked,bq:num($('#bq').value),lq:num($('#lq').value),mg:[0,1,2,3].map(i=>$('#mg'+i).value),mn:num($('#mn').value),rs:num($('#rs').value),lmin:num($('#lmin').value),lmax:num($('#lmax').value),bl:$('#bl').value,oc:$('#oc').value,cum:$('#cum').value,lo:$('#lo').checked,ds:$('#ds').checked,er:$('#er').checked,oa:$('#oa').checked,orl:$('#orl').checked,omn:$('#omn').value===''?0:num($('#omn').value),ox:num($('#ox').value),fx:$('#fx').checked,fs1:num($('#fs1').value),fs2:num($('#fs2').value),cs:$('#cs').value,al:$('#al').value,pa:$('#pa').checked,oi:$('#oi').checked,rv4:1,bul:$('#bul').value,nps:$('#nps').checked,jn:$('#jn').checked,fz:$('#fz').checked,ot:$('#ot').checked,oe:$('#oe').checked,xb:$('#xb').value,stb:$('#stb').value,onb:$('#onb').value,stm:$('#stm').value,omx:num($('#omx').value),uq:num($('#uq').value),rv3:1,rv2:1};
   try{localStorage.setItem('cfg1',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -177,12 +181,13 @@ function readBook(wb){
 }
 const dgt=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 let ALIAS=new Map();
-const cb0=s=>dgt(N(s)).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[\s\d]+$/,'').replace(/\s+/g,'');
+const cb0=s=>dgt(N(s)).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g,'').replace(/[\s\d]+$/,'').replace(/\s+/g,'');
 const cb=cb0;
+let FUZZY=true,LASTFZ=null;const ed1=(a,b)=>{if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0;while(i<la&&i<lb&&a[i]===b[i])i++;if(la===lb)return a.slice(i+1)===b.slice(i+1);if(la>lb)return a.slice(i+1)===b.slice(i);return a.slice(i)===b.slice(i+1)};
 const CT={1:'ابيض',2:'فضي مونس',3:'اسود',4:'عفني',5:'تركواز',6:'موف',7:'فوشيا',8:'زهري',9:'احمر',10:'كحلي',11:'حديدي',12:'بترولي',13:'اخضر',14:'ازرق',15:'فضي',16:'سكري',17:'بني',18:'بني شوكو',19:'احمر',20:'اخضر',22:'ريشي',24:'اصفر',32:'ازرق وسط',33:'ازرق غامق',42:'موكا',43:'بيج',44:'سومو',45:'خمري',46:'ترابي',47:'عسلي',48:'برتقالي',51:'كيوي',52:'زيتي',53:'رمادي',54:'جينز',58:'اكوا',59:'كحلي كاشف',66:'ازرق كاشف',70:'مينت غامق'};
 const CTB=new Map(Object.entries(CT).map(([d,n])=>[+d,cb(n)])),CTN=new Set(CTB.values());
 const splitGlued=t=>{if(!t||CTN.has(t))return[t];const n=t.length,dp=Array(n+1).fill(null);dp[0]=[];const nm=[...CTN].filter(x=>x.length>=2).sort((a,b)=>b.length-a.length);for(let i=0;i<n;i++){if(!dp[i])continue;for(const x of nm){if(t.startsWith(x,i)&&!dp[i+x.length])dp[i+x.length]=dp[i].concat(x)}}return dp[n]&&dp[n].length>=2?dp[n]:[t]};
-const tblAlt=(k,valid)=>{const m=dgt(k).match(/(\d{1,3})\s*$/),nm=m?CTB.get(+m[1]):null;let r=null;if(nm){if(valid.has(nm))r=nm;else{let best=null;valid.forEach(v=>{if(v&&nm.includes(v)&&!CTN.has(v)&&(!best||v.length>best.length))best=v});r=best}}if(r)return r;for(const x of [cb0(k),nm]){const g=x&&ALIAS.get(x);if(g)for(const y of g)if(valid.has(y))return y}return null};
+const tblAlt=(k,valid)=>{LASTFZ=null;const m=dgt(k).match(/(\d{1,3})\s*$/),nm=m?CTB.get(+m[1]):null;let r=null;if(nm){if(valid.has(nm))r=nm;else{let best=null;valid.forEach(v=>{if(v&&nm.includes(v)&&!CTN.has(v)&&(!best||v.length>best.length))best=v});r=best}}if(r)return r;for(const x of [cb0(k),nm]){const g=x&&ALIAS.get(x);if(g)for(const y of g)if(valid.has(y))return y}if(FUZZY){const bs=cb0(k);if(bs&&bs.length>=4&&!CTN.has(bs)){const c1=[];valid.forEach(v=>{if(v&&v.length>=4&&ed1(bs,v))c1.push(v)});if(c1.length===1){LASTFZ=c1[0];return c1[0]}}}return null};
 const mk=s=>N(s).toLowerCase().replace(/\s+/g,'');
 const parseSsn=s=>{const t=dgt(String(s||'')).toUpperCase();if(!t.trim())return null;let y=null,two=false,m=t.match(/(20\d{2})\s*[-\/–]\s*(20\d{2}|\d{2})(?!\d)/);if(m){y=+m[1];two=true}else{m=t.match(/(?:FW|AW|SS|SU|F\/W|A\/W|S\/S)\s*(\d{2})(?:\s*[-\/–]\s*(\d{2}))?(?!\d)/);if(m){y=2000+ +m[1];two=!!m[2]}else{m=t.match(/(?:^|\D)(\d{2})\s*[-\/–]\s*(\d{2})(?!\d)/);if(m){y=2000+ +m[1];two=true}else{m=t.match(/(20\d{2})/);if(m)y=+m[1]}}}if(y==null)return null;let ty=null;if(/FW|AW|F\/W|A\/W|خريف|شتاء|شتوي|شتويه|شتوية/.test(t))ty='FW';else if(/SS|SU|S\/S|صيف|ربيع/.test(t))ty='SS';else if(two)ty='FW';return{y,t:ty}};
 const sz=s=>{const n=N(s).split(/[*\-–—+,،/\\ ]+/).filter(Boolean).length;return n>=2?n:0};
@@ -192,12 +197,12 @@ const fcIdx=nm=>{const n=kn(nm);if(!n)return -1;let best=-1,bl=0;FC.forEach((f,i
 function compute(B,c){
   const dh=B.data.h,ix=k=>dh.indexOf(k),iC=ix('الرمز'),iB=ix('الفرع'),iK=ix('اللون'),iR=ix('الرصيد'),iS=ix('المبيعات');
   const spec=new Map(),manB=new Set(lst(c.bsc));let noSeason=true,hasCls=false;const BA_RE=/^\s*[aأا]\s*$|(?:basic|بيزك|بيسك|بيسيك)\s*[aأا](?![a-z\u0621-\u064A])/i;
-  ALIAS=new Map();String(c.al||'').split(/[\n،;]+/).forEach(l=>{const p=l.split('=');if(p.length===2){const a=cb0(p[0]),b=cb0(p[1]);if(a&&b&&a!==b){(ALIAS.get(a)||ALIAS.set(a,new Set()).get(a)).add(b);(ALIAS.get(b)||ALIAS.set(b,new Set()).get(b)).add(a)}}});
+  FUZZY=c.fz!==false;ALIAS=new Map();String(c.al||'').split(/[\n،;]+/).forEach(l=>{const p=l.split('=');if(p.length===2){const a=cb0(p[0]),b=cb0(p[1]);if(a&&b&&a!==b){(ALIAS.get(a)||ALIAS.set(a,new Set()).get(a)).add(b);(ALIAS.get(b)||ALIAS.set(b,new Set()).get(b)).add(a)}}});
   const OCT=lst(c.oc==null?'بلوز, جاكيت, بنطال, بيجاما':c.oc).map(kn).filter(Boolean),catOK=t=>!OCT.length||OCT.some(x=>kn(t).includes(x));
   const dg=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,''),OFP=lst(c.ofr).map(dg).filter(Boolean),isOff=nm=>{const t=dg(nm);return OFP.some(q=>t.includes(q))};
   for(const S of B.specs){
     const sh=S.h,sI=k=>sh.indexOf(k),ic=sI('الرمز'),is=sI('القياسات'),ik=sh.findIndex(x=>x==='الألوان'||x==='الالوان'),ia=sI('الصنف'),ig=sI('زمرة'),inm=sI('اسم ورمز المادة'),ifb=sI('نوع القماش'),icl=sI('الفئة'),iss=sI('الموسم');if(icl>=0)hasCls=true;
-    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm]))&&catOK((ig>=0?N(r[ig]):'')+' '+(ia>=0?N(r[ia]):'')),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ba:manB.has(cd)||(BA_RE.test(icl>=0?N(r[icl]):'')&&!/مقلم/.test((icl>=0?N(r[icl]):'')+' '+(inm>=0?N(r[inm]):''))),str:/مقلم/.test((icl>=0?N(r[icl]):'')+' '+(inm>=0?N(r[inm]):'')),ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}|(?:FW|AW|SS|SU)\s*\d{2}/i.test(dgt(v)))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(t=>{const d=dgt(N(t)).trim();return /^\d{1,3}$/.test(d)&&CTB.has(+d)?CTB.get(+d):cb(t)}).filter(Boolean).flatMap(splitGlued):[])})});
+    S.a.slice(S.hi+1).forEach(r=>{const cd=r?N(r[ic]):'';if(!cd||spec.has(cd))return;spec.set(cd,{nmv:inm>=0?N(r[inm]):'',mat:inm>=0?mk(N(r[inm]).replace(/^\d+\s*/,'')):'',off:inm>=0&&isOff(N(r[inm]))&&catOK((ig>=0?N(r[ig]):'')+' '+(ia>=0?N(r[ia]):'')),szr:N(r[is]),colr:ik>=0?N(r[ik]):'',fab:ifb>=0?N(r[ifb]):'',cls:icl>=0?N(r[icl]):'',ba:manB.has(cd)||(BA_RE.test(icl>=0?N(r[icl]):'')&&!/مقلم/.test((icl>=0?N(r[icl]):'')+' '+(inm>=0?N(r[inm]):''))),str:/مقلم/.test((icl>=0?N(r[icl]):'')+' '+(inm>=0?N(r[inm]):'')),jn:/جينز|جينس|denim|jeans/i.test([inm,ifb,iss,icl].map(i=>i>=0?N(r[i]):'').join(' ')),ssn:[iss,ifb].map(i=>i>=0?N(r[i]):'').find(v=>/\d{4}|\d{2}\s*[-\/]\s*\d{2}|(?:FW|AW|SS|SU)\s*\d{2}/i.test(dgt(v)))||'',size:sz(r[is]),cat0:ia>=0?N(r[ia]):'',grp:ig>=0?N(r[ig]):'',bas:r.some(v=>/basic|بيسك|اساسي|أساسي/i.test(N(v)))||manB.has(cd),cols:new Set(ik>=0?N(r[ik]).split(/[*\-–—+,،/\\]+/).map(t=>{const d=dgt(N(t)).trim();return /^\d{1,3}$/.test(d)&&CTB.has(+d)?CTB.get(+d):cb(t)}).filter(Boolean).flatMap(splitGlued):[])})});
   }
   noSeason=![...spec.values()].some(v=>v.ssn);
   const CS=parseSsn(c.cs==null||!N(c.cs)?'خريف شتاء 2026-2027':c.cs);spec.forEach(v=>{const p=parseSsn(v.ssn);v.psn=p;v.cur=!!(CS&&p&&p.y===CS.y&&p.t&&p.t===CS.t)});
@@ -265,10 +270,11 @@ function compute(B,c){
   // تدقيق الألوان غير المعروفة: القيمة الخام من Excel + المصدر + عدد القطع
   const vis=t=>String(t).replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00A0]/g,m=>'‹U+'+m.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')+'›'),caM=new Map();
   G0.forEach(g=>{const sp0=spec.get(g.c);if(!sp0||(g.bal<=0&&g.sales<=0))return;const t=N(g.k),bs=cb(g.k);
-    if(!(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!tblAlt(g.k,sp0.cols))))return;
+    const ta=sp0.cols.has(bs)?null:tblAlt(g.k,sp0.cols),fzm=ta&&LASTFZ===ta?ta:null;
+    if(!(t===''||t==='0'||/^غير\s*معروف$/.test(t)||!sp0.cols.size||(!sp0.cols.has(bs)&&!ta))&&!fzm)return;
     const isW=WHS.has(g.b);if(isW?g.bal<=0:g.sales<=0)return;
     const src='«'+B.data.n+'» — '+(isW?'مستودع '+g.b:'الفروع'),key=g.c+'|'+g.kr+'|'+src;let e=caM.get(key);
-    if(!e)caM.set(key,e={c:g.c,raw:vis(g.kr)||'(فارغ)',nk:t||'(فارغ)',src,bal:0,sales:0,how:bigU.has(g.c+'|'+N(g.k))?'ما انضم لأي لون: ضيف اللون بالمواصفات أو بمرادفات الألوان':red.has(g.c)?'جُمّع الباركود بـ«كل الألوان»':LOW.has(g.c)?'يُعامل الباركود كلون واحد':sp0.cur?'موسم حالي: احتُسب ولا يعطّل السيري':'انضم لأكبر لون بالمواصفات'});
+    if(!e)caM.set(key,e={c:g.c,raw:vis(g.kr)||'(فارغ)',nk:t||'(فارغ)',src,bal:0,sales:0,how:fzm?'مطابقة مرنة مع «'+fzm+'» (انحسب تلقائياً)':bigU.has(g.c+'|'+N(g.k))?'ما انضم لأي لون: ضيف اللون بالمواصفات أو بمرادفات الألوان':red.has(g.c)?'جُمّع الباركود بـ«كل الألوان»':LOW.has(g.c)?'يُعامل الباركود كلون واحد':sp0.cur?'موسم حالي: احتُسب ولا يعطّل السيري':'انضم لأكبر لون بالمواصفات'});
     if(isW)e.bal+=g.bal;else e.sales+=g.sales});
   const ca=[...caM.values()].sort((a,b)=>b.bal-a.bal||b.sales-a.sales);
   const S=new Map(),cur=new Map();
@@ -280,7 +286,7 @@ function compute(B,c){
   const COMP=new Map();(c.mg||[]).forEach(t=>{const cs=String(t||'').split(/[\s,،;]+/).map(N).filter(x=>spec.has(x));cs.forEach(x=>COMP.set(x,cs.filter(y=>y!==x)))});
   const FREE=!(c.omn>0),OMIN=FREE?1:c.omn,OCAP=c.omx>0?c.omx:10,OX=c.ox>0?c.ox:8,FS1=c.fs1>0?c.fs1:12,FS2=c.fs2>=FS1?c.fs2:25,LMIN=c.lmin>0?c.lmin:4,LMAX=c.lmax>=LMIN?c.lmax:Math.max(LMIN,10),bigIdx=new Set(lst(c.bl==null?'ستار مول, اورانج مول, حماه, الجمعية, المحطة, الجامعة':c.bl).map(fcIdx).filter(i=>i>=0).concat([...cumM.keys()])),bigB=b=>{const i=colOf(b);return i>=0&&bigIdx.has(i)};
   const S0=new Map(S),lp=new Map(),fullCur=(cd,q)=>{const sp=spec.get(cd);return !!(sp&&sp.cur&&sp.size>0&&q%sp.size===0)},
-    isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;if(!(LQ>0&&q>0))return false;if(c.orl&&(spec.get(cd)||{}).off)return false;if(!(c.lo||!(spec.get(cd)||{}).off))return false;if(c.fx&&q>=FS1&&q<=FS2)return !fullCur(cd,q);return q<=LQ};
+    isLow=(w,cd,k)=>{const q=S0.get(w+'|'+cd+'|'+k)||0;if(!(LQ>0&&q>0))return false;if(noPc(cd))return false;if(c.orl&&(spec.get(cd)||{}).off)return false;if(!(c.lo||!(spec.get(cd)||{}).off))return false;if(c.fx&&q>=FS1&&q<=FS2)return !fullCur(cd,q);return q<=LQ};
   const plan=Q=>{Q=Math.floor(Q);if(Q<LMIN)return[];if(Q<=LMAX)return[Q];const n=Math.max(1,Math.min(Math.ceil(Q/LMAX),Math.floor(Q/LMIN))),b=Math.floor(Q/n),r=Q-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))};
   const GG=new Map();
   for(const g of G.values()){if(WHS.has(g.b))continue;
@@ -292,11 +298,14 @@ function compute(B,c){
   const bsales=new Map();for(const g of G.values()){if(WHS.has(g.b))continue;const kk=g.c+'|'+g.b;bsales.set(kk,(bsales.get(kk)||0)+Math.max(g.sales,0))}
   const retBlock=(b,cd)=>isRet(b,cd)&&!(RS>0&&(bsales.get(cd+'|'+b)||0)>=RS);
   const special=new Set(c.sp.split('\n').map(N).filter(Boolean)),rev=[],skip=[],cand=[],bws=new Set(lst(c.bwc).map(cb));
-  const PA=!!(c.pa&&hasCls),BAU=c.bau>=0?c.bau:20,mkM=t=>{const a=String(t||'').split(/[\n,،;]+/).map(kn).filter(Boolean);return b=>{if(!a.length)return false;const nb=kn(b);return a.some(x=>nb.includes(x))}},mXB=mkM(c.xb),mSTB=mkM(c.stb),mONB=mkM(c.onb),pcnt={xb:0,stop:0,oth:0,nocls:0,oi:0};
+  const PA=!!(c.pa&&hasCls),BAU=c.bau>=0?c.bau:20,mkM=t=>{const a=String(t||'').split(/[\n,،;]+/).map(kn).filter(Boolean);return b=>{if(!a.length)return false;const nb=kn(b);return a.some(x=>nb.includes(x))}},mXB=mkM(c.xb),mSTB=mkM(c.stb),mONB=mkM(c.onb),pcnt={xb:0,stop:0,oth:0,nocls:0,oi:0,neg:0,jnr:0,jns:0};
+  const noPc=cd=>{const sp=spec.get(cd);return !!(c.nps&&sp&&!sp.off&&((PA&&sp.ba)||(c.jn&&sp.jn)))};
+  const bulL=String(c.bul||'').split('\n').map(l=>{const m=l.split(/[:：=]/);if(m.length<2)return null;const pc=parseFloat(N(m[1]));return pc>0?{f:mkM(m[0]),p:pc}:null}).filter(Boolean),bulPct=b=>{for(const x of bulL)if(x.f(b))return x.p;return 0};
+  const sold=new Map();GG.forEach(g=>{const k=g.b+'|'+g.c;sold.set(k,(sold.get(k)||0)+Math.max(g.sales,0))});
   for(const g of GG.values()){
     const sp=spec.get(g.c);
     if(PA&&!WHS.has(g.b)&&mXB(g.b)&&!(sp&&sp.off)&&(c.stm==='all'||!(sp&&sp.ba))){if(g.sales>0)pcnt.xb++;continue}
-    if(g.bal<0&&g.sales<=0){rev.push({...g,why:'رصيد سالب بدون مبيعات'});continue}
+    if(g.bal<0&&g.sales<=0){if(c.pa&&!((sold.get(g.b+'|'+g.c)||0)>0)){pcnt.neg++;continue}rev.push({...g,why:'رصيد سالب بدون مبيعات'});continue}
     if(g.sales<=0)continue;
     if(!sp||!sp.size){rev.push({...g,why:'الرمز أو القياسات غير موجودة بورقة المواصفات'});continue}
     if(c.oi&&sp.off&&!bigB(g.b)){pcnt.oi++;continue}
@@ -305,10 +314,10 @@ function compute(B,c){
     if(!th){n=0;if(g.sales>=1&&g.bal<=0)n=1;if(g.sales>=2)n=Math.max(n,Math.ceil(g.sales/sp.size))}
     else n=c.mode==='1'?Math.floor((g.sales+sp.size-th)/sp.size):(g.sales>=th?1:0);
     if(n<=0&&MN>0&&g.sales>=1&&g.bal<MN*sp.size)n=1;
-    if(PA&&sp.ba&&g.sales>=1){if(n<=0&&g.bal<sp.size)n=1;if(bigB(g.b))n=Math.max(n,Math.ceil(g.sales*(1+BAU/100)/sp.size))}
+    if(PA&&sp.ba&&g.sales>=1&&g.k!==ALLC&&bws.has(cb(g.k))){const pu=bulPct(g.b);if(pu>0)n=Math.max(n,Math.ceil(g.sales*(1+pu/100)/sp.size))}
     const ct=cumOf(g.b);if(ct>0)n=g.sales>=1?Math.ceil(Math.max(0,ct-g.bal)/sp.size):0;
     if(n<=0)continue;
-    Object.assign(g,{ba:!!sp.ba,size:sp.size,cat:sp.cat,grp:sp.grp,cat0:sp.cat0,n,area:AR.get(g.b)||0,give:0,pieces:0,bas:sp.bas,off:sp.off,ssn:sp.ssn,nt:!th,cm:ct>0,bw:g.k!==ALLC&&bws.has(cb(g.k)),reg:regOf(g.b),big:false,src:''});
+    Object.assign(g,{ba:!!sp.ba,jn:!!sp.jn,size:sp.size,cat:sp.cat,grp:sp.grp,cat0:sp.cat0,n,area:AR.get(g.b)||0,give:0,pieces:0,bas:sp.bas,off:sp.off,ssn:sp.ssn,nt:!th,cm:ct>0,bw:g.k!==ALLC&&bws.has(cb(g.k)),reg:regOf(g.b),big:false,src:''});
     cand.push(g);
   }
   // الفرع الكبير: مساحة ≥ المتوسط × معامل + ضمن أعلى نسبة مبيعات بمنطقته (للباركودات المستهدفة)
@@ -319,7 +328,8 @@ function compute(B,c){
   const need=[];
   for(const g of cand){
     if(g.reg<0){rev.push({...g,why:'فرع غير مصنّف بأي منطقة (راجع الإعدادات)'});continue}
-    if(!(PA&&g.ba)&&retBlock(g.b,g.c)){g.st='مرتجع: لا تعويض آلي';skip.push(g);continue}
+    if(c.jn&&g.jn){if(isRet(g.b,g.c)){g.st='جينز: عنده مرتجع، لا تعويض';pcnt.jnr++;skip.push(g);continue}if(g.bal>=(c.allow>0?c.allow:1)*g.size){g.st='جينز: ما في نقص فعلي';pcnt.jns++;skip.push(g);continue}}
+    if(!(PA&&g.ba&&!g.jn)&&retBlock(g.b,g.c)){g.st='مرتجع: لا تعويض آلي';skip.push(g);continue}
     if(c.er&&!(PA&&g.ba)&&!special.has(g.b)&&!g.bas&&!g.off&&!g.nt&&!g.cm&&g.sales<g.size&&g.bal>=c.allow*g.size){g.st='رصيد قائم: لا تعويض';skip.push(g);continue}
     need.push(g);
   }
@@ -343,7 +353,7 @@ function compute(B,c){
     if(OR){const d0=c.dens[g.cat],uk0=g.b+'|'+g.cat,u0=used.get(uk0)||cur.get(uk0)||0,exc=bigB(g.b)&&g.bal<=0,cap=FREE?OCAP:Math.max(g.sales,OMIN,exc?OX:0);let P=Math.max(Math.min(g.n*g.size,cap),OMIN);P=Math.min(P,av);if(d0&&g.area)P=Math.min(P,Math.max(0,Math.floor((g.area*d0-u0)*g.size)));if(P<OMIN)P=0;
       gg.give=Math.ceil(P/g.size);gg.pieces=P;gg.src=src;S.set(src+'|'+kc,S.get(src+'|'+kc)-P);used.set(uk0,u0+P/g.size);gg.st=P===0?'لا مجال (حد المساحة/المستودع)':P>=g.n*g.size?'كامل':'جزئي';if(P>0)g.sv=1;out.push(gg);continue}
     let give=Math.min(g.n,av);const d=c.dens[g.cat],uk=g.b+'|'+g.cat,u=used.get(uk)||cur.get(uk)||0;
-    if(d&&g.area)give=Math.max(0,Math.min(give,Math.floor(g.area*d-u)));if(PA&&g.ba&&give<=0&&g.bal<g.size&&av>0)give=1;
+    if(d&&g.area)give=Math.max(0,Math.min(give,Math.floor(g.area*d-u)));
     gg.give=give;gg.pieces=give*g.size;gg.src=src;S.set(src+'|'+kc,S.get(src+'|'+kc)-gg.pieces);used.set(uk,u+give);
     gg.st=give===g.n?'كامل':give>0?'جزئي':'لا مجال (حد المساحة/المستودع)';if(gg.pieces>0)g.sv=1;out.push(gg);
   }
@@ -371,7 +381,7 @@ function compute(B,c){
       e.src=w;e.pieces+=r.q;e.xt=(e.xt||0)+r.q;S.set(sk,S.get(sk)-r.q);
     });
   };
-  [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(spec.get(q[1]).off||c.zr||isLow(q[0],q[1],q[2]))spread(q[0],q[1],q[2])});
+  [...S.keys()].filter(key=>S.get(key)>0).map(key=>key.split('|')).filter(q=>spec.has(q[1])).sort((a,b)=>(spec.get(b[1]).off?1:0)-(spec.get(a[1]).off?1:0)).forEach(q=>{if(!noPc(q[1])&&(spec.get(q[1]).off||c.zr||isLow(q[0],q[1],q[2])))spread(q[0],q[1],q[2])});
   const critM=new Map();cand.forEach(g=>{if(!(g.sales>=1&&g.bal<MN*g.size))return;const e=critM.get(g.b)||critM.set(g.b,{b:g.b,n:0,sales:0,unmet:0,codes:[]}).get(g.b);e.n++;e.sales+=g.sales;if(!g.sv){e.unmet++;e.codes.push(g.c+' '+g.k)}});
   const crit=[...critM.values()].sort((a,b)=>b.unmet-a.unmet||b.n-a.n||b.sales-a.sales);
   return{G,out,rev,skip,W:S,al,byC,noSeason,LOW,bad,norm,red,yel,ca,nss,pcnt,PA,hasCls,crit,sp:spec,srcFor:b=>{const i=regOf(b);return i>=0?RGc[i].ch[0]:''},tp:out.reduce((x,g)=>x+g.pieces,0),ts:out.reduce((x,g)=>x+g.give,0),
@@ -402,7 +412,7 @@ function run(){
   if(!B)return;const c=cfg();
   try{R=compute(B,c)}catch(e){$('#msg').textContent='خطأ بالحساب: '+e.message;$('#msg').className='hint err';return}
   $('#res').hidden=false;render();
-  const m=[];if(R.al.length)m.push(R.al.length+' تنبيه لون غير معروف بالمستودعات (تبويب تنبيهات)');if(R.noSeason)m.push('ما لقيت عمود «الموسم» بصفحة المعلومات');if(R.nss>0&&!R.noSeason)m.push(R.nss+' باركود بلا موسم واضح بالمواصفات (ما انفرض إنه موسم جديد)');if(R.ca.length)m.push(R.ca.length+' سطر بتبويب تدقيق الألوان');if(c.pa&&!R.hasCls)m.push('ما لقيت عمود «الفئة» بالمواصفات: مسارات بيزك أ / باقي الفئات متوقفة');{const q=R.pcnt,t=[];if(q.oi)t.push(q.oi+' سطر عروض لفروع مو بقائمة الأفرع الأهم');if(R.PA){if(q.oth)t.push(q.oth+' سطر لباقي الفئات (بيزك بي/إم/مقلم) ما انحسب');if(q.stop)t.push(q.stop+' سطر لأفرع موقوفة');if(q.xb)t.push(q.xb+' سطر لفرع مستبعد');if(q.nocls)t.push(q.nocls+' سطر باركودها بدون فئة (انعاملت كباقي الفئات)')}if(t.length)m.push('المسارات: '+t.join('، '))}if(R.norm&&(R.norm.merged||R.norm.neg))m.push(R.norm.merged+' سطر لون انضم للون الأساسي، و'+R.norm.neg+' رصيد سالب سُوِّي');
+  const m=[];if(R.al.length)m.push(R.al.length+' تنبيه لون غير معروف بالمستودعات (تبويب تنبيهات)');if(R.noSeason)m.push('ما لقيت عمود «الموسم» بصفحة المعلومات');if(R.nss>0&&!R.noSeason)m.push(R.nss+' باركود بلا موسم واضح بالمواصفات (ما انفرض إنه موسم جديد)');if(R.ca.length)m.push(R.ca.length+' سطر بتبويب تدقيق الألوان'+(R.ca.some(a=>/مطابقة مرنة/.test(a.how))?' (منها '+R.ca.filter(a=>/مطابقة مرنة/.test(a.how)).length+' مطابقة مرنة)':''));if(c.pa&&!R.hasCls)m.push('ما لقيت عمود «الفئة» بالمواصفات: مسارات بيزك أ / باقي الفئات متوقفة');{const q=R.pcnt,t=[];if(q.jnr)t.push(q.jnr+' سطر جينز عليه مرتجع ما انحسب');if(q.jns)t.push(q.jns+' سطر جينز بدون نقص فعلي');if(q.neg)t.push(q.neg+' سطر رصيد سالب بدون مبيعات انستبعد');if(q.oi)t.push(q.oi+' سطر عروض لفروع مو بقائمة الأفرع الأهم');if(R.PA){if(q.oth)t.push(q.oth+' سطر لباقي الفئات (بيزك بي/إم/مقلم) ما انحسب');if(q.stop)t.push(q.stop+' سطر لأفرع موقوفة');if(q.xb)t.push(q.xb+' سطر لفرع مستبعد');if(q.nocls)t.push(q.nocls+' سطر باركودها بدون فئة (انعاملت كباقي الفئات)')}if(t.length)m.push('المسارات: '+t.join('، '))}if(R.norm&&(R.norm.merged||R.norm.neg))m.push(R.norm.merged+' سطر لون انضم للون الأساسي، و'+R.norm.neg+' رصيد سالب سُوِّي');
   if(!B.area)m.push('ما لقيت ورقة المساحات');if(!B.ret)m.push('ما لقيت صفحة المرتجعات');
   $('#msg').className='hint';$('#msg').textContent='تمت القراءة: '+[B.data&&'الحركة «'+B.data.n+'»',B.spec&&'المواصفات «'+B.spec.n+'»',B.area&&'المساحات «'+B.area.n+'»',B.ret&&'المرتجعات «'+B.ret.n+'»','المستودعات: '+c.wh.split('\n').map(N).filter(Boolean).join('، ')].filter(Boolean).join(' • ')+(m.length?' — '+m.join(' • '):'');
 }
